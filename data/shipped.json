@@ -1,8 +1,13 @@
 [
   {
+    "date": "2026-11-29",
+    "repo": "ohiyo",
+    "subject": "infra: migrate hosted endpoints off Railway to Fly.io (api.ohiyo.gg)"
+  },
+  {
     "date": "2026-11-28",
     "repo": "korg",
-    "subject": "Merge pull request #33 from New1Direction/governor/witnessed-runs"
+    "subject": "Merge pull request #34 from New1Direction/resource/single-append"
   },
   {
     "date": "2026-11-27",
@@ -18,10 +23,5 @@
     "date": "2026-11-05",
     "repo": "repo.ing",
     "subject": "Revert \"Add authenticated durable Operator launch bundles\""
-  },
-  {
-    "date": "2026-10-28",
-    "repo": "ohiyo",
-    "subject": "Add self-hosting baseline, theme previews, local captions and desktop h\u2026"
   }
 ]
