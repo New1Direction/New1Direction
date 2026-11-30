@@ -27,11 +27,12 @@ GLYPHS = {
 }
 
 
-def pixel_cells(text: str, x0: float, y0: float, pitch: float, fill: str, sweep_step: float = 0.045) -> tuple[str, float]:
+def pixel_cells(text: str, x0: float, y0: float, pitch: float, fill: str, sweep_step: float = 0.045, css_class: str = "px") -> tuple[str, float]:
     """`text` as lit squares. Returns the SVG and the x position where it ends.
 
     Each square carries an animation delay by column, so a `.px` animation
-    sweeps across the words from left to right.
+    sweeps across the words from left to right. Pass an empty `css_class`
+    for squares that hold still, such as a glow drawn underneath.
     """
     cell = pitch * 0.78
     radius = pitch * 0.2
@@ -46,8 +47,9 @@ def pixel_cells(text: str, x0: float, y0: float, pitch: float, fill: str, sweep_
                 x = x0 + (column + offset) * pitch
                 y = y0 + row * pitch
                 delay = (column + offset) * sweep_step
+                moving = f'class="{css_class}" style="animation-delay:{delay:.2f}s" ' if css_class else ""
                 cells.append(
-                    f'<rect class="px" style="animation-delay:{delay:.2f}s" x="{x:.1f}" y="{y:.1f}" '
+                    f'<rect {moving}x="{x:.1f}" y="{y:.1f}" '
                     f'width="{cell:.1f}" height="{cell:.1f}" rx="{radius:.1f}" fill="{fill}"/>'
                 )
         column += len(glyph[0]) + 1

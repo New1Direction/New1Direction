@@ -2,24 +2,36 @@
 
 OWNER = "New1Direction"
 
-# Left to right. Flagship towers get a taller spire and a coral sign.
+# Each tower's neon colour, as (at night, at dawn).
+HUES = {
+    "coral": ("#ff7a59", "#e2553a"),
+    "mint": ("#5fe3a1", "#1c9a5f"),
+    "cyan": ("#7ad7f0", "#2a86a6"),
+    "violet": ("#a99bff", "#6a55d8"),
+    "amber": ("#ffc857", "#c4850f"),
+    "pink": ("#ff8fb3", "#d2487a"),
+    "cream": ("#f6e7c8", "#8a6f3c"),
+}
+
+# Left to right. Flagship towers stand three floors taller. `crown` is the shape of the top:
+# flat (with something on the roof), step (one setback) or spire (two setbacks and a tall mast).
 TOWERS = [
-    {"repo": "korg", "url": "https://github.com/New1Direction/korg"},
-    {"repo": "OntologyEX", "url": "https://github.com/New1Direction/OntologyEX"},
-    {"repo": "ningen-shikkaku", "url": "https://github.com/New1Direction/ningen-shikkaku"},
-    {"repo": "korgex", "url": "https://github.com/New1Direction/korgex"},
-    {"repo": "repo.ing", "url": "https://repo.ing", "flagship": True},
-    {"repo": "ohiyo", "url": "https://ohiyo.gg", "flagship": True},
-    {"repo": "webmcp-anything", "url": "https://github.com/New1Direction/webmcp-anything"},
-    {"repo": "RepoLens", "url": "https://github.com/New1Direction/RepoLens"},
-    {"repo": "okto", "url": "https://github.com/New1Direction/okto"},
-    {"repo": "thumper", "url": "https://github.com/New1Direction/thumper"},
+    {"repo": "korg", "url": "https://github.com/New1Direction/korg", "hue": "coral", "crown": "step"},
+    {"repo": "OntologyEX", "url": "https://github.com/New1Direction/OntologyEX", "hue": "violet", "crown": "flat"},
+    {"repo": "ningen-shikkaku", "url": "https://github.com/New1Direction/ningen-shikkaku", "hue": "pink", "crown": "flat"},
+    {"repo": "korgex", "url": "https://github.com/New1Direction/korgex", "hue": "amber", "crown": "step"},
+    {"repo": "repo.ing", "url": "https://repo.ing", "flagship": True, "hue": "mint", "crown": "spire"},
+    {"repo": "ohiyo", "url": "https://ohiyo.gg", "flagship": True, "hue": "cream", "crown": "spire"},
+    {"repo": "webmcp-anything", "url": "https://github.com/New1Direction/webmcp-anything", "hue": "cyan", "crown": "flat"},
+    {"repo": "RepoLens", "url": "https://github.com/New1Direction/RepoLens", "hue": "coral", "crown": "step"},
+    {"repo": "okto", "url": "https://github.com/New1Direction/okto", "hue": "violet", "crown": "flat"},
+    {"repo": "thumper", "url": "https://github.com/New1Direction/thumper", "hue": "amber", "crown": "flat"},
 ]
 
 # Night for GitHub's dark theme, dawn for its light theme.
 THEMES = {
     "dark": {
-        "sky": ["#0b0a17", "#1a1430", "#43203a", "#c24a33"],
+        "sky": ["#06051a", "#17102f", "#4a1f42", "#e0603c"],
         "ink": "#f6f1e7",
         "soft": "#a9a4c2",
         "accent": "#ff7a59",
@@ -31,11 +43,13 @@ THEMES = {
         "ground": "#2b2545",
         "orb": "#f6f1e7",
         "glow": "#ff7a59",
-        "far": "#3b1d3a",
+        "far": "#4a2040",
+        "mid": "#28142f",
         "near": "#1b1230",
         "body": "#151129",
         "side": "#0e0b1e",
         "roof": "#2a2247",
+        "plate": "#0b0918",
     },
     "light": {
         "sky": ["#cfd9f2", "#f3d9cf", "#ffd1b3", "#ffb38a"],
@@ -50,10 +64,12 @@ THEMES = {
         "ground": "#cfc7b4",
         "orb": "#fff6e6",
         "glow": "#ff9d6e",
-        "far": "#f3b89f",
+        "far": "#f6c1a9",
+        "mid": "#e9a48c",
         "near": "#dc937b",
         "body": "#f3eee2",
         "side": "#d3cab6",
         "roof": "#fbf8f0",
+        "plate": "#fffdf8",
     },
 }

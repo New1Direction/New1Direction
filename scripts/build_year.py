@@ -106,7 +106,7 @@ def building(week: int, weekday: int, height: float, ramp: tuple[str, str, str],
     )
 
 
-def month_labels(weeks: list[list[dict]], color: str) -> str:
+def month_labels(weeks: list[list[dict]], color: str, zoom: float) -> str:
     """Month names along the front edge, where each month begins."""
     labels = []
     seen = None
@@ -118,14 +118,33 @@ def month_labels(weeks: list[list[dict]], color: str) -> str:
         name = date.fromisoformat(week[0]["date"]).strftime("%b")
         x = ORIGIN_X + (index - 7) * HALF_W - 4
         y = ORIGIN_Y + (index + 7) * HALF_H + 26
-        labels.append(f'<text x="{x:.0f}" y="{y:.0f}" font-family="{MONO}" font-size="13" fill="{color}">{name}</text>')
+        labels.append(f'<text x="{x:.0f}" y="{y:.0f}" font-family="{MONO}" font-size="{13 / zoom:.1f}" fill="{color}">{name}</text>')
     return "".join(labels[1:])  # the first week is usually a partial month
+
+
+FULL_YEAR_WEEKS = 53
+MIN_WEEKS_SHOWN = 12
+MAX_ZOOM = 1.9
+
+
+def weeks_with_work(weeks: list[list[dict]]) -> list[list[dict]]:
+    """Drop the empty weeks before the first contribution, so the picture is not half bare ground."""
+    first = next((i for i, week in enumerate(weeks) if any(day["count"] > 0 for day in week)), 0)
+    return weeks[min(first, max(0, len(weeks) - MIN_WEEKS_SHOWN)):]
+
+
+def zoom_for(week_count: int) -> float:
+    """How much larger to draw when fewer weeks are shown, keeping the ground inside the picture both ways."""
+    fits_height = (FULL_YEAR_WEEKS + 6) / (week_count + 6)
+    fits_width = (FULL_YEAR_WEEKS + 7) / (week_count + 7)
+    return min(MAX_ZOOM, fits_height, fits_width)
 
 
 def year(theme_name: str, calendar: dict) -> str:
     theme = THEMES[theme_name]
     ramps = RAMPS[theme_name]
-    weeks = calendar["weeks"]
+    weeks = weeks_with_work(calendar["weeks"])
+    zoom = zoom_for(len(weeks))
     days = [day for week in weeks for day in week]
     counts = [day["count"] for day in days]
     ceiling = max(1, percentile([c for c in counts if c > 0], 0.95))
@@ -153,13 +172,13 @@ def year(theme_name: str, calendar: dict) -> str:
             f'<g class="today"><line x1="{bx:.1f}" y1="{by:.1f}" x2="{bx:.1f}" y2="{by - 34:.1f}" stroke="{theme["spark"]}" stroke-width="1.6"/>'
             f'<circle class="ping" cx="{bx:.1f}" cy="{by - 34:.1f}" r="5" fill="{theme["spark"]}" style="transform-origin:{bx:.1f}px {by - 34:.1f}px"/>'
             f'<circle cx="{bx:.1f}" cy="{by - 34:.1f}" r="3.4" fill="{theme["spark"]}"/>'
-            f'<text x="{bx - 12:.1f}" y="{by - 44:.1f}" text-anchor="end" font-family="{MONO}" font-size="13" fill="{theme["spark"]}">today</text></g>'
+            f'<text x="{bx - 12:.1f}" y="{by - 44:.1f}" text-anchor="end" font-family="{MONO}" font-size="{13 / zoom:.1f}" fill="{theme["spark"]}">today</text></g>'
         )
 
     summary = f"{total:,} contributions in the last year, on {active} days. Longest streak {longest_streak(days)} days. Busiest day {busiest_date} with {busiest['count']:,}."
     return f"""
 <svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{escape(summary)}">
-  <title>A year of work, seen from above</title>
+  <title>The work so far, seen from above</title>
   <style>
     .b {{ animation: rise 1.1s cubic-bezier(.2, .8, .2, 1) both; }}
     .ping {{ animation: ping 1.8s ease-out infinite; }}
@@ -173,11 +192,13 @@ def year(theme_name: str, calendar: dict) -> str:
     {REDUCED_MOTION}
   </style>
   <g class="comet"><line x1="0" y1="0" x2="-80" y2="-24" stroke="{theme["spark"]}" stroke-width="2" stroke-linecap="round"/></g>
+  <g transform="translate({ORIGIN_X + 6 * HALF_W * (zoom - 1):.1f} {ORIGIN_Y + 22 * (zoom - 1):.1f}) scale({zoom:.3f}) translate({-ORIGIN_X} {-ORIGIN_Y})">
   {boxes}
   {beacon}
-  {month_labels(weeks, theme["soft"])}
+  {month_labels(weeks, theme["soft"], zoom)}
+  </g>
   <g class="words">
-    <text x="1160" y="70" text-anchor="end" font-family="{SANS}" font-size="30" font-weight="800" letter-spacing="-0.8" fill="{theme["ink"]}">A year of work, seen from above</text>
+    <text x="1160" y="70" text-anchor="end" font-family="{SANS}" font-size="30" font-weight="800" letter-spacing="-0.8" fill="{theme["ink"]}">The work so far, seen from above</text>
     <text x="1160" y="100" text-anchor="end" font-family="{SANS}" font-size="17" fill="{theme["soft"]}">Every building is one day. Busier days stand taller.</text>
     <text x="48" y="560" font-family="{SANS}" font-size="76" font-weight="800" letter-spacing="-3" fill="{theme["accent"]}">{total:,}</text>
     <text x="50" y="592" font-family="{SANS}" font-size="19" fill="{theme["ink"]}">contributions in the last year</text>
