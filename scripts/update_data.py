@@ -7,14 +7,12 @@
 - data/extras.json: the account's join date and repo.ing's public fee figure.
 - data/avatars/: a small copy of each visitor's avatar, for the ticker.
 - data/votes.json: one rooftop-garden vote per visitor.
-- data/game.json: the four-in-a-row game visitors play.
 - data/shipped.json: the newest commit on each tower's repo.
 
 Runs in GitHub Actions. A visitor's login arrives in the VISITOR environment
 variable and is checked against GitHub's own username rules before use.
 An issue's title arrives in ISSUE_TITLE and is only ever compared against the
-fixed list of vote titles, or read as "drop N" with N from 1 to 7. Nothing
-from an issue's body is read.
+fixed list of vote titles. Nothing from an issue's body is read.
 """
 from __future__ import annotations
 
@@ -29,7 +27,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from city_config import OWNER, TOWERS
-from game import column_from_title, new_game, with_move
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 STATS = DATA / "stats.json"
@@ -38,7 +35,6 @@ CALENDAR = DATA / "calendar.json"
 EXTRAS = DATA / "extras.json"
 VOTES = DATA / "votes.json"
 AVATARS = DATA / "avatars"
-GAME = DATA / "game.json"
 SHIPPED = DATA / "shipped.json"
 HIDDEN = DATA / "hidden.txt"
 
@@ -256,13 +252,6 @@ def main() -> None:
         # Voting also lights a window: either way, you were here.
         visitors = with_visitor(visitors, login)
         votes = with_vote(votes, login, title)
-        column = column_from_title(title)
-        if column is not None and LOGIN_PATTERN.fullmatch(login):
-            game, outcome = with_move(load_json(GAME, new_game()), login, column)
-            save_json(GAME, game)
-            print(outcome)
-            # The workflow shows this line to the visitor.
-            Path(os.environ.get("RESULT_FILE", os.devnull)).write_text(outcome + "\n", encoding="utf-8")
     hidden = hidden_logins()
     visitors = [v for v in visitors if v["login"].lower() not in hidden]
     votes = {voter: choice for voter, choice in votes.items() if voter not in hidden}
@@ -270,8 +259,6 @@ def main() -> None:
         save_avatar(visitor["login"])
     save_json(VISITORS, visitors)
     save_json(VOTES, votes)
-    if not GAME.exists():
-        save_json(GAME, new_game())
     print(f"{len(visitors)} windows lit, {len(votes)} votes")
 
 
