@@ -146,19 +146,119 @@ def moon(theme: dict, sky_color: str, today: date) -> str:
     )
 
 
-def airship(theme: dict) -> str:
-    """A small airship that crosses the sky towing a banner."""
-    return (
-        f'<g class="ship"><g class="shipbob">'
-        f'<ellipse cx="0" cy="0" rx="34" ry="12" fill="{theme["orb"]}" fill-opacity="0.92"/>'
-        f'<path d="M-30 -5 l-12 -8 v26 l12 -8z" fill="{theme["accent"]}"/>'
-        f'<rect x="-9" y="11" width="18" height="6" rx="3" fill="{theme["soft"]}"/>'
-        f'<circle class="shiplight" cx="34" cy="0" r="2.4" fill="{theme["accent"]}"/>'
-        f'<line x1="-42" y1="0" x2="-58" y2="0" stroke="{theme["soft"]}" stroke-width="1"/>'
-        f'<rect x="-250" y="-11" width="192" height="22" rx="4" fill="{theme["accent"]}" fill-opacity="0.92"/>'
-        f'<text x="-154" y="5" text-anchor="middle" font-family="{MONO}" font-size="13" font-weight="700" fill="#ffffff">tokenize your repo · repo.ing</text>'
-        f'</g></g>'
+BANNER_TEXT = "tokenize your repo · repo.ing"
+BANNER_SLICE = 10.5     # width of one strip of cloth; every letter gets its own strip
+BANNER_HEIGHT = 26
+BANNER_GAP = 76         # from the plane's middle back to the banner's leading edge
+BANNER_FLUTTER = 3.4    # how far the free end of the banner swings, in pixels
+PLANE_LANE_Y = 27
+PLANE_SPEED = 35        # pixels a second
+FLIGHT_LEAD = 60        # how far left of the picture the plane starts
+
+
+def banner_length() -> float:
+    """One strip per letter plus a blank strip at each end."""
+    return (len(BANNER_TEXT) + 2) * BANNER_SLICE
+
+
+def banner(theme: dict) -> str:
+    """The towed banner, cut into strips that ripple from the pole to the tail.
+
+    The cloth is sized from the words, one letter to a strip, so the message
+    always fits whatever font the viewer's device picks.
+    """
+    half = BANNER_HEIGHT / 2
+    strips = len(BANNER_TEXT) + 2
+    parts = []
+    for k in range(strips):
+        right = -BANNER_GAP - k * BANNER_SLICE
+        left = right - BANNER_SLICE
+        swing = BANNER_FLUTTER * k / (strips - 1)
+        style = f"--a:{swing:.2f};animation-delay:-{k * 0.09:.2f}s"
+        if k == strips - 1:
+            # The free end is cut into a swallowtail.
+            cloth = (
+                f'<path d="M{right + 0.4:.1f} {-half} L{left - 9:.1f} {-half} L{left - 1:.1f} 0 '
+                f'L{left - 9:.1f} {half} L{right + 0.4:.1f} {half} Z" fill="{theme["accent"]}"/>'
+            )
+        else:
+            cloth = f'<rect x="{left - 0.4:.1f}" y="{-half}" width="{BANNER_SLICE + 0.8:.1f}" height="{BANNER_HEIGHT}" fill="{theme["accent"]}"/>'
+        trim = (
+            f'<rect x="{left - 0.4:.1f}" y="{-half + 2.5}" width="{BANNER_SLICE + 0.8:.1f}" height="1.2" fill="#ffffff" fill-opacity="0.35"/>'
+            f'<rect x="{left - 0.4:.1f}" y="{half - 3.7}" width="{BANNER_SLICE + 0.8:.1f}" height="1.2" fill="#ffffff" fill-opacity="0.35"/>'
+        )
+        letter = BANNER_TEXT[len(BANNER_TEXT) - k] if 1 <= k <= len(BANNER_TEXT) else " "
+        text = (
+            f'<text x="{(left + right) / 2:.1f}" y="5.2" text-anchor="middle" font-family="{MONO}" font-size="15" font-weight="700" fill="#ffffff">{escape(letter)}</text>'
+            if letter != " " else ""
+        )
+        parts.append(f'<g class="cloth" style="{style}">{cloth}{trim}{text}</g>')
+    pole = f'<line x1="{-BANNER_GAP}" y1="{-half - 2}" x2="{-BANNER_GAP}" y2="{half + 2}" stroke="{theme["orb"]}" stroke-width="2" stroke-linecap="round"/>'
+    ropes = (
+        f'<path d="M-34 0 L{-BANNER_GAP + 18} 0 M{-BANNER_GAP} {-half} L{-BANNER_GAP + 18} 0 L{-BANNER_GAP} {half}" '
+        f'fill="none" stroke="{theme["soft"]}" stroke-width="1.1" stroke-linejoin="round"/>'
     )
+    return "".join(parts) + pole + ropes
+
+
+def plane(theme: dict) -> str:
+    """A small high-wing plane that crosses the sky towing the banner."""
+    body, trim, glass = theme["orb"], theme["accent"], theme["spark"]
+    craft = (
+        # tail fin and tailplane
+        f'<path d="M-33 -3 L-43 -19 L-31 -19 L-19 -8 Z" fill="{trim}"/>'
+        f'<rect x="-42" y="-4.5" width="15" height="3.2" rx="1.6" fill="{theme["soft"]}"/>'
+        # landing gear
+        f'<path d="M9 7 L13 15 M-27 5 L-30 9" stroke="{theme["soft"]}" stroke-width="1.6" stroke-linecap="round"/>'
+        f'<circle cx="13.5" cy="16" r="3.4" fill="{theme["near"]}" stroke="{theme["soft"]}" stroke-width="1.2"/>'
+        f'<circle cx="-30.5" cy="10" r="1.7" fill="{theme["near"]}" stroke="{theme["soft"]}" stroke-width="0.9"/>'
+        # fuselage, stripe, cockpit glass
+        f'<path d="M-35 -3 C-20 -9 8 -11 25 -7 Q36 -4 36 1 Q34 7 20 8 L-8 8 Q-26 6 -35 -3 Z" fill="{body}"/>'
+        f'<path d="M-30 -1 C-14 -3 12 -2 35 1 Q34.5 3 33.5 4 C12 2 -12 2 -27 2 Z" fill="{trim}"/>'
+        f'<path d="M3 -9 L17 -8.2 Q22 -6 23 -3.4 L3 -3.4 Z" fill="{glass}" fill-opacity="0.9"/>'
+        # wing on top, with its strut
+        f'<path d="M4 -10 L11 3 M17 -10 L13 3" stroke="{theme["soft"]}" stroke-width="1.2"/>'
+        f'<rect x="-9" y="-15" width="33" height="4.6" rx="2.3" fill="{trim}"/>'
+        f'<rect x="-9" y="-15" width="33" height="1.6" rx="0.8" fill="#ffffff" fill-opacity="0.35"/>'
+        # spinner, and the propeller as a spinning blade over a faint disc
+        f'<ellipse cx="39" cy="0" rx="1.8" ry="15" fill="{body}" fill-opacity="0.16"/>'
+        f'<ellipse class="prop" cx="39" cy="0" rx="1.5" ry="15" fill="{body}" fill-opacity="0.8"/>'
+        f'<path d="M35 -3.4 Q41 0 35 3.4 Z" fill="{trim}"/>'
+        f'<circle class="shiplight" cx="-37" cy="-19" r="2.1" fill="{trim}"/>'
+    )
+    return f'<g class="ship"><g class="shipbob">{banner(theme)}{craft}</g></g>'
+
+
+SKYLINE_FADE_FROM = 251   # the sky melts into the page below this line
+
+
+def skyline(theme: dict, is_night: bool, width: int, height: int) -> str:
+    """Two rows of far-off buildings on the horizon, taller where the sky is open."""
+    def open_sky(x: float) -> float:
+        """0 under the words on the left, 1 on the open right-hand side."""
+        return min(1.0, max(0.0, (x - 560) / 220))
+
+    rows = []
+    for layer, (color, low_top, high_top) in enumerate([(theme["far"], 266, 206), (theme["near"], 284, 240)]):
+        shapes, lights = [], []
+        x, i = -12.0, 0
+        while x < width:
+            wide = 22 + scatter(layer, i, 1) % 36
+            ceiling = low_top + (high_top - low_top) * open_sky(x + wide / 2)
+            top = height - (height - ceiling) * (0.42 + 0.58 * scatter(layer, i, 2) / 100)
+            shapes.append(f'<rect x="{x:.0f}" y="{top:.0f}" width="{wide}" height="{height - top:.0f}"/>')
+            if scatter(layer, i, 4) < 22:
+                shapes.append(f'<rect x="{x + wide / 2 - 0.8:.1f}" y="{top - 13:.0f}" width="1.6" height="13"/>')
+            if is_night and layer == 1:
+                for row in range(int((min(height, SKYLINE_FADE_FROM + 44) - top - 5) // 7)):
+                    for col in range((wide - 6) // 6):
+                        if scatter(i, row, col, 9) < 16:
+                            blink = f' class="st st{(row + col) % 3}"' if scatter(i, col, row, 5) < 30 else ""
+                            lights.append(f'<rect{blink} x="{x + 4 + col * 6:.0f}" y="{top + 5 + row * 7:.0f}" width="2.6" height="3.4" fill="#ffd9a0" fill-opacity="0.85"/>')
+            x += wide + scatter(layer, i, 3) % 5
+            i += 1
+        rows.append(f'<g fill="{color}">{"".join(shapes)}</g>{"".join(lights)}')
+    return "".join(rows)
 
 
 def sky(theme_name: str, today: date, joined: str) -> str:
@@ -195,6 +295,9 @@ def sky(theme_name: str, today: date, joined: str) -> str:
         f'<circle class="sun" cx="1040" cy="250" r="64" fill="{theme["orb"]}"/>'
     )
     falling, falling_css = weather(theme, today, is_night)
+    # The plane starts with its nose off the left edge and leaves once the banner's tail has cleared the right.
+    flight_end = round(width + BANNER_GAP + banner_length() + 40)
+    flight_seconds = round((flight_end + FLIGHT_LEAD) / PLANE_SPEED)
     party, party_css = fireworks(theme) if is_celebration(today, joined) else ("", "")
     return f"""
 <svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="i like computers. ares builds open source that earns, chat that feels like home, and AI agents that keep their receipts.">
@@ -213,12 +316,16 @@ def sky(theme_name: str, today: date, joined: str) -> str:
   </defs>
   <style>
     .px {{ animation: appear .5s ease-out both, sweep 7s ease-in-out infinite; }}
-    .ship {{ animation: cross 46s linear infinite; }}
+    .ship {{ animation: cross {flight_seconds}s linear infinite; }}
     .shipbob {{ animation: shipbob 5s ease-in-out infinite; }}
+    .cloth {{ animation: flutter 1.5s ease-in-out infinite; }}
+    .prop {{ animation: prop .16s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }}
     .shiplight {{ animation: twinkle 1.4s ease-in-out infinite; }}
     @keyframes appear {{ from {{ opacity: 0; transform: translateY(-10px); }} to {{ opacity: 1; transform: none; }} }}
-    @keyframes cross {{ from {{ transform: translate(-80px, 36px); }} to {{ transform: translate(1520px, 28px); }} }}
-    @keyframes shipbob {{ 0%, 100% {{ transform: translateY(0); }} 50% {{ transform: translateY(5px); }} }}
+    @keyframes cross {{ from {{ transform: translate(-{FLIGHT_LEAD}px, {PLANE_LANE_Y}px); }} to {{ transform: translate({flight_end}px, {PLANE_LANE_Y - 3}px); }} }}
+    @keyframes shipbob {{ 0%, 100% {{ transform: translateY(0); }} 50% {{ transform: translateY(3px); }} }}
+    @keyframes flutter {{ 0%, 100% {{ transform: translateY(calc(var(--a) * -1px)); }} 50% {{ transform: translateY(calc(var(--a) * 1px)); }} }}
+    @keyframes prop {{ 0%, 100% {{ transform: scaleY(1); }} 50% {{ transform: scaleY(.12); }} }}
     .st {{ animation: twinkle 4s ease-in-out infinite; }}
     .st1 {{ animation-delay: -1.4s; }} .st2 {{ animation-delay: -2.7s; }}
     .au {{ animation: drift 18s ease-in-out infinite alternate; }}
@@ -239,10 +346,11 @@ def sky(theme_name: str, today: date, joined: str) -> str:
     <rect width="{width}" height="{height}" fill="url(#sky)"/>
     <circle cx="{1118 if is_night else 1040}" cy="{62 if is_night else 250}" r="{110 if is_night else 150}" fill="url(#halo)"/>
     {drifting}
-    {airship(theme)}
     {stars}
     {shooting}
     {orb}
+    {skyline(theme, is_night, width, height)}
+    {plane(theme)}
     {party}
     {falling}
     <text x="64" y="58" font-family="{MONO}" font-size="16" fill="{theme["soft"]}" letter-spacing="0.6">ares / New1Direction</text>
@@ -266,6 +374,44 @@ def is_active(pushed: str, today: date) -> bool:
         return (today - date.fromisoformat(pushed)).days <= ACTIVE_WITHIN_DAYS
     except ValueError:
         return False
+
+
+WALL_MARGIN = 3     # wall showing around the block of windows
+DEPTH_RUN = 6       # how far the side wall runs to the right
+DEPTH_RISE = 5      # and how far it climbs, which is also the roof's depth
+
+
+def roof_kit(theme: dict, index: int, left: float, right: float, roof_y: float) -> str:
+    """Something different on each roof: a water tank, a penthouse, a dish or a pair of vents."""
+    metal, dark = theme["soft"], theme["side"]
+    kind = index % 4
+    if kind == 0:
+        x = left + 4
+        return (
+            f'<path d="M{x + 2} {roof_y} v-4 M{x + 10} {roof_y} v-4" stroke="{metal}" stroke-width="1.2"/>'
+            f'<rect x="{x}" y="{roof_y - 13}" width="12" height="9" rx="1.5" fill="{metal}"/>'
+            f'<path d="M{x - 1} {roof_y - 13} L{x + 6} {roof_y - 17} L{x + 13} {roof_y - 13} Z" fill="{theme["accent"]}"/>'
+        )
+    if kind == 1:
+        x = right - 26
+        return (
+            f'<rect x="{x}" y="{roof_y - 9}" width="24" height="9" fill="{theme["roof"]}" stroke="{dark}" stroke-width="0.8"/>'
+            f'<rect class="w w1" x="{x + 4}" y="{roof_y - 6}" width="5" height="4" rx="1" fill="{theme["lit_star"]}"/>'
+            f'<rect x="{x + 14}" y="{roof_y - 6}" width="5" height="4" rx="1" fill="{theme["cell_b"]}"/>'
+        )
+    if kind == 2:
+        x = left + 12
+        return (
+            f'<path d="M{x} {roof_y} v-6" stroke="{metal}" stroke-width="1.4"/>'
+            f'<path d="M{x - 7} {roof_y - 12} Q{x} {roof_y - 2} {x + 7} {roof_y - 12} Z" fill="{metal}"/>'
+            f'<circle cx="{x}" cy="{roof_y - 13}" r="1.5" fill="{theme["accent"]}"/>'
+        )
+    x = right - 24
+    return (
+        f'<rect x="{x}" y="{roof_y - 6}" width="9" height="6" rx="1" fill="{metal}"/>'
+        f'<rect x="{x + 12}" y="{roof_y - 8}" width="9" height="8" rx="1" fill="{metal}"/>'
+        f'<path d="M{x + 2} {roof_y - 3} h5 M{x + 14} {roof_y - 4} h5" stroke="{dark}" stroke-width="1"/>'
+    )
 
 
 def tower(theme_name: str, index: int, config: dict, stats: dict, guest_windows: int, today: date, has_garden: bool = False) -> str:
@@ -300,25 +446,35 @@ def tower(theme_name: str, index: int, config: dict, stats: dict, guest_windows:
             shade = theme["cell_a"] if (row + col) % 2 else theme["cell_b"]
             cells.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.4" fill="{shade}"/>')
 
-    center = left + (columns * pitch - (pitch - cell)) / 2
+    right = left + columns * pitch - (pitch - cell)
+    center = (left + right) / 2
+    # The building itself: a front wall behind the windows, a side wall and a roof, drawn at a slant for depth.
+    wall_top = top - WALL_MARGIN
+    roof_y = wall_top - DEPTH_RISE
+    wall_left, wall_right = left - WALL_MARGIN, right + WALL_MARGIN
+    shell = (
+        f'<path d="M{wall_right} {wall_top} L{wall_right + DEPTH_RUN} {roof_y} V{ground_y} H{wall_right} Z" fill="{theme["side"]}"/>'
+        f'<path d="M{wall_left} {wall_top} L{wall_left + DEPTH_RUN} {roof_y} H{wall_right + DEPTH_RUN} L{wall_right} {wall_top} Z" fill="{theme["roof"]}"/>'
+        f'<rect x="{wall_left}" y="{wall_top}" width="{wall_right - wall_left}" height="{ground_y - wall_top}" fill="{theme["body"]}"/>'
+    )
     spire = 22 if is_flagship else 12
     beacon = (
-        f'<circle class="beacon" cx="{center}" cy="{top - spire - 3}" r="3.2" fill="{theme["accent"]}"/>'
+        f'<circle class="beacon" cx="{center}" cy="{roof_y - spire - 3}" r="3.2" fill="{theme["accent"]}"/>'
         if is_active(stats.get("pushed", ""), today) else ""
     )
     garden = ""
     if has_garden:
-        right = left + columns * pitch - (pitch - cell)
         bushes = "".join(
-            f'<circle class="leaf" style="animation-delay:-{i * 0.5:.1f}s" cx="{left + 6 + i * 11.5:.1f}" cy="{top - 5 - (i % 2) * 3}" r="{6 + (i % 3)}" fill="{GARDEN_GREENS[i % 3]}"/>'
+            f'<circle class="leaf" style="animation-delay:-{i * 0.5:.1f}s" cx="{left + 6 + i * 11.5:.1f}" cy="{roof_y - 2 - (i % 2) * 3}" r="{6 + (i % 3)}" fill="{GARDEN_GREENS[i % 3]}"/>'
             for i in range(6)
         )
         garden = (
-            f'<rect x="{left - 1}" y="{top - 4}" width="{right - left + 2}" height="5" rx="2" fill="{GARDEN_GREENS[2]}"/>{bushes}'
-            f'<circle cx="{left + 14}" cy="{top - 13}" r="2.2" fill="#ffd166"/><circle cx="{left + 44}" cy="{top - 12}" r="2.2" fill="#ff8fab"/>'
+            f'<rect x="{wall_left + 2}" y="{roof_y - 1}" width="{wall_right - wall_left}" height="5" rx="2" fill="{GARDEN_GREENS[2]}"/>{bushes}'
+            f'<circle cx="{left + 14}" cy="{roof_y - 10}" r="2.2" fill="#ffd166"/><circle cx="{left + 44}" cy="{roof_y - 9}" r="2.2" fill="#ff8fab"/>'
         )
+    rooftop = "" if has_garden else roof_kit(theme, index, left, right, roof_y)
     sign_color = theme["accent"] if is_flagship else theme["ink"]
-    sign_x = left + columns * pitch + 13
+    sign_x = right + WALL_MARGIN + DEPTH_RUN + 13
     label = ("Rooftop garden winner. " if has_garden else "") + f"{name}: {stars} star{'' if stars == 1 else 's'}" + (", updated this month" if beacon else "")
     return f"""
 <svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(label)}">
@@ -335,8 +491,10 @@ def tower(theme_name: str, index: int, config: dict, stats: dict, guest_windows:
     @keyframes neon {{ 0%, 100% {{ opacity: 1; }} 91% {{ opacity: .35; }} 93% {{ opacity: 1; }} 95% {{ opacity: .5; }} 97% {{ opacity: 1; }} }}
     {REDUCED_MOTION}
   </style>
-  <rect x="{center - 1}" y="{top - spire}" width="2" height="{spire}" fill="{theme["ground"]}"/>
+  {shell}
+  <rect x="{center - 1}" y="{roof_y - spire}" width="2" height="{spire}" fill="{theme["soft"]}" fill-opacity="0.7"/>
   {beacon}
+  {rooftop}
   {''.join(cells)}
   {garden}
   <text class="sign" transform="translate({sign_x} {ground_y - 4}) rotate(-90)" font-family="{MONO}" font-size="12.5" font-weight="700" letter-spacing="0.8" fill="{sign_color}">{escape(name)}</text>
@@ -358,15 +516,35 @@ def avatar_for(login: str) -> str | None:
         return None
 
 
+def empty_ticker(theme: dict, width: int, height: int) -> str:
+    """Before anyone has lit a window, the strip holds still and asks for the first one."""
+    invite = "Be the first to light a window."
+    return f"""
+<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{invite} Press here and your name joins the skyline.">
+  <title>Light a window</title>
+  <style>
+    .dot {{ animation: pulse 1.8s ease-in-out infinite; }}
+    .go {{ animation: nudge 1.8s ease-in-out infinite; }}
+    @keyframes pulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: .25; }} }}
+    @keyframes nudge {{ 0%, 100% {{ transform: translateX(0); }} 50% {{ transform: translateX(5px); }} }}
+    {REDUCED_MOTION}
+  </style>
+  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="26.5" fill="{theme["cell_a"]}" fill-opacity="0.55" stroke="{theme["ground"]}"/>
+  <circle class="dot" cx="26" cy="27" r="5" fill="{theme["accent"]}"/>
+  <text x="46" y="33" font-family="{SANS}" font-size="17" font-weight="700" fill="{theme["ink"]}">{invite}</text>
+  <text x="{width - 56}" y="32.5" text-anchor="end" font-family="{MONO}" font-size="14" fill="{theme["soft"]}">press here and your name joins the skyline</text>
+  <path class="go" d="M{width - 44} 27 h14 m-5 -5 l5 5 l-5 5" fill="none" stroke="{theme["accent"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>"""
+
+
 def ticker(theme_name: str, visitors: list[dict]) -> str:
     theme = THEMES[theme_name]
     width, height = 1200, 54
     count = len(visitors)
-    char = 9.1  # rough width of one monospace letter at this size
     if count == 0:
-        lead = "No windows lit yet. Be the first to light one."
-    else:
-        lead = f"{count} window{'' if count == 1 else 's'} lit by visitors"
+        return empty_ticker(theme, width, height)
+    char = 9.1  # rough width of one monospace letter at this size
+    lead = f"{count} window{'' if count == 1 else 's'} lit by visitors"
     parts = [f'<text x="0" y="33" font-family="{MONO}" font-size="15" fill="{theme["ink"]}" fill-opacity="0.9">{escape(lead)}</text>']
     x = len(lead) * char + 34
     defs = []
@@ -430,7 +608,7 @@ def vote_button(theme_name: str, name: str, votes: int, is_winning: bool) -> str
   <title>Vote for {escape(name)}</title>
   <rect x="9.5" y="6.5" width="77" height="30" rx="15" fill="{fill}" stroke="{GARDEN_GREENS[0] if is_winning else theme["ground"]}"/>
   <path d="M27 27 q-6 -11 6 -13 q2 11 -6 13z" fill="{'#ffffff' if is_winning else GARDEN_GREENS[0]}"/>
-  <text x="56" y="26.5" text-anchor="middle" font-family="{SANS}" font-size="14" font-weight="700" fill="{ink}">{votes}</text>
+  <text x="56" y="26.5" text-anchor="middle" font-family="{SANS}" font-size="{14 if votes else 13}" font-weight="700" fill="{ink}">{votes or "vote"}</text>
 </svg>"""
 
 

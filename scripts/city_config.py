@@ -31,6 +31,11 @@ THEMES = {
         "ground": "#2b2545",
         "orb": "#f6f1e7",
         "glow": "#ff7a59",
+        "far": "#3b1d3a",
+        "near": "#1b1230",
+        "body": "#151129",
+        "side": "#0e0b1e",
+        "roof": "#2a2247",
     },
     "light": {
         "sky": ["#cfd9f2", "#f3d9cf", "#ffd1b3", "#ffb38a"],
@@ -45,5 +50,10 @@ THEMES = {
         "ground": "#cfc7b4",
         "orb": "#fff6e6",
         "glow": "#ff9d6e",
+        "far": "#f3b89f",
+        "near": "#dc937b",
+        "body": "#f3eee2",
+        "side": "#d3cab6",
+        "roof": "#fbf8f0",
     },
 }
