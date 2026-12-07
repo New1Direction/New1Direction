@@ -1,8 +1,13 @@
 [
   {
-    "date": "2026-11-29",
+    "date": "2026-12-07",
+    "repo": "OntologyEX",
+    "subject": "Merge pull request #85 from New1Direction/codex/readme-source-example"
+  },
+  {
+    "date": "2026-12-07",
     "repo": "ohiyo",
-    "subject": "infra: migrate hosted endpoints off Railway to Fly.io (api.ohiyo.gg)"
+    "subject": "chore(server): satisfy Clippy 1.100 useless-borrows-in-formatting lint"
   },
   {
     "date": "2026-11-28",
@@ -13,11 +18,6 @@
     "date": "2026-11-27",
     "repo": "webmcp-anything",
     "subject": "feat: check visible form values in browser journeys (#100)"
-  },
-  {
-    "date": "2026-11-15",
-    "repo": "OntologyEX",
-    "subject": "Merge pull request #84 from New1Direction/codex/local-observation-histo\u2026"
   },
   {
     "date": "2026-11-05",
