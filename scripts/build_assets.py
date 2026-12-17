@@ -34,7 +34,7 @@ CARD_WIDTH, CARD_HEIGHT = 600, 176
 ART_X, ART_Y, ART_W, ART_H = 426, 50, 146, 100
 BLURB_WRAP = 43
 
-LANGUAGE_COLORS = {"Rust": "#dea584", "Python": "#6ea8dc", "TypeScript": "#5b9bd5", "JavaScript": "#f1e05a"}
+LANGUAGE_COLORS = {"Rust": "#dea584", "Python": "#6ea8dc", "TypeScript": "#5b9bd5", "JavaScript": "#f1e05a", "Objective-C++": "#6866fb"}
 
 
 # Each drawing fits a 146x100 box and returns (svg, css).
@@ -165,7 +165,59 @@ def art_stream() -> tuple[str, str]:
     return art, css
 
 
+def art_chip() -> tuple[str, str]:
+    """metalpuffer: an Apple-silicon chip pouring out environment steps."""
+    pins = "".join(
+        f'<rect x="{14 + k * 8}" y="22" width="3" height="6" rx="1" fill="{MIST}"/><rect x="{14 + k * 8}" y="72" width="3" height="6" rx="1" fill="{MIST}"/>'
+        f'<rect x="4" y="{32 + k * 8}" width="6" height="3" rx="1" fill="{MIST}"/>'
+        for k in range(4)
+    )
+    lanes = "".join(
+        f'<g class="steps" style="animation-duration:{0.5 + k * 0.17:.2f}s">'
+        + "".join(f'<rect x="{58 + j * 16}" y="{33 + k * 10}" width="8" height="4" rx="2" fill="{SPARK if k % 2 else CREAM}"/>' for j in range(7))
+        + "</g>"
+        for k in range(4)
+    )
+    art = (
+        f'<clipPath id="lanes"><rect x="56" y="20" width="90" height="60"/></clipPath>{pins}'
+        f'<rect x="10" y="28" width="44" height="44" rx="7" fill="{PANEL}" stroke="{CREAM}" stroke-width="2"/>'
+        f'<rect class="core" x="20" y="38" width="24" height="24" rx="4" fill="{CORAL}"/>'
+        f'<text x="32" y="55" text-anchor="middle" font-family="{MONO}" font-size="11" font-weight="700" fill="{PANEL}">M4</text>'
+        f'<g clip-path="url(#lanes)">{lanes}</g>'
+    )
+    css = """
+    .steps { animation: steps .6s linear infinite; }
+    .core { animation: core 1.2s ease-in-out infinite; }
+    @keyframes steps { from { transform: translateX(-16px); } to { transform: translateX(0); } }
+    @keyframes core { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }"""
+    return art, css
+
+
+def art_sandbox() -> tuple[str, str]:
+    """Recodeing: an agent at work inside a locked sandbox, every step written to the log."""
+    log = "".join(
+        f'<rect class="entry" style="animation-delay:{i * 0.8:.1f}s" x="10" y="{24 + i * 14}" width="{w}" height="6" rx="3" fill="{MIST}"/>'
+        for i, w in enumerate([60, 44, 70, 52])
+    )
+    art = (
+        f'<rect x="2" y="12" width="142" height="80" rx="10" fill="none" stroke="{CORAL}" stroke-width="2" stroke-dasharray="6 5"/>'
+        f'{log}'
+        f'<text x="92" y="58" font-family="{MONO}" font-size="20" font-weight="700" fill="{CREAM}">&gt;</text>'
+        f'<rect class="cursor" x="108" y="44" width="9" height="16" rx="2" fill="{CORAL}"/>'
+        f'<g transform="translate(118 2)"><path d="M4 10 v-4 a5 5 0 0 1 10 0 v4" fill="none" stroke="{CREAM}" stroke-width="2.2"/>'
+        f'<rect x="1" y="10" width="16" height="12" rx="3" fill="{CREAM}"/><circle cx="9" cy="16" r="2" fill="{PANEL}"/></g>'
+    )
+    css = """
+    .entry { opacity: 0; animation: entry 4s ease-out infinite; }
+    .cursor { animation: cursor 1.1s steps(1) infinite; }
+    @keyframes entry { 0% { opacity: 0; transform: translateX(-6px); } 10%, 85% { opacity: .55; transform: none; } 100% { opacity: 0; } }
+    @keyframes cursor { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }"""
+    return art, css
+
+
 CARDS = [
+    ("metalpuffer", "Objective-C++", "Reinforcement learning on Apple silicon. Native Metal, zero dependencies, 60M+ steps a second on an M4.", art_chip),
+    ("Recodeing", "Rust", "A coding agent you can leave running: sandboxed, can't push, stops at the spend limit you set.", art_sandbox),
     ("korg", "Rust", "A tamper-evident, replayable ledger of what an AI agent did and why.", art_chain),
     ("korgex", "Python", "A coding agent for any model that keeps a checkable record of every change.", art_checks),
     ("ningen-shikkaku", "Rust", "Secrets for AI agents that live in locked memory and vanish when your session ends.", art_burn),
@@ -192,6 +244,7 @@ def card(name: str, language: str, blurb: str, draw, stars: int | None) -> str:
         for i, line in enumerate(lines)
     )
     star_text = "" if stars is None else f'<text x="{CARD_WIDTH - 28}" y="33" text-anchor="end" font-family="{SANS}" font-size="14" fill="{CREAM}" fill-opacity="0.85">★ {stars}</text>'
+    nudge = max(0, len(language) - 10) * 8   # long language names move left, clear of the star count
     spoken = f"{name}: {blurb} {language}." + ("" if stars is None else f" {stars} stars.")
     return f"""
 <svg xmlns="http://www.w3.org/2000/svg" width="{CARD_WIDTH}" height="{CARD_HEIGHT}" viewBox="0 0 {CARD_WIDTH} {CARD_HEIGHT}" role="img" aria-label="{escape(spoken)}">
@@ -202,8 +255,8 @@ def card(name: str, language: str, blurb: str, draw, stars: int | None) -> str:
   <rect x="0.5" y="0.5" width="{CARD_WIDTH - 1}" height="{CARD_HEIGHT - 1}" rx="16.5" fill="{PANEL}" stroke="{LINE}"/>
   <rect x="{ART_X - 10}" y="{ART_Y - 6}" width="{ART_W + 20}" height="{ART_H + 12}" rx="12" fill="{INSET}"/>
   <text x="28" y="48" font-family="{MONO}" font-size="21" font-weight="700" fill="{CREAM}">{escape(name)}</text>
-  <circle cx="{CARD_WIDTH - 148}" cy="28" r="5" fill="{LANGUAGE_COLORS[language]}"/>
-  <text x="{CARD_WIDTH - 138}" y="33" font-family="{SANS}" font-size="14" fill="{MIST}">{language}</text>
+  <circle cx="{CARD_WIDTH - 148 - nudge}" cy="28" r="5" fill="{LANGUAGE_COLORS[language]}"/>
+  <text x="{CARD_WIDTH - 138 - nudge}" y="33" font-family="{SANS}" font-size="14" fill="{MIST}">{language}</text>
   {star_text}
   {text}
   <g transform="translate({ART_X} {ART_Y})">{art}</g>

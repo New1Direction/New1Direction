@@ -16,7 +16,7 @@ from pathlib import Path
 from city_config import THEMES, TOWERS
 from drawing import MONO, REDUCED_MOTION, SANS
 from sky import sky
-from tower import GARDEN_GREENS, tower
+from tower import COLUMNS, GARDEN_GREENS, PITCH, columns_for, tower, width_for
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -132,7 +132,7 @@ def garden_winner(counts: dict[str, int]) -> str | None:
     return next((name for name, votes in counts.items() if votes == best), None) if best else None
 
 
-def vote_button(theme_name: str, name: str, votes: int, is_winning: bool) -> str:
+def vote_button(theme_name: str, name: str, votes: int, is_winning: bool, columns: int = COLUMNS) -> str:
     """A leaf under each tower. It stays a quiet leaf until the tower has votes, then shows the count."""
     theme = THEMES[theme_name]
     fill = GARDEN_GREENS[1] if is_winning else theme["cell_a"]
@@ -150,15 +150,18 @@ def vote_button(theme_name: str, name: str, votes: int, is_winning: bool) -> str
             f'<rect x="27.5" y="5.5" width="32" height="25" rx="12.5" fill="{fill}" fill-opacity="0.7" stroke="{theme["ground"]}"/>'
             f'<path class="leaf" d="M41 24 q-5 -9.5 5 -11 q1.6 9.5 -5 11z" fill="{leaf}"/>'
         )
+    # Under a wider flagship the picture widens to match, and the leaf moves to stay under the windows.
+    width = width_for(columns)
+    shift = (columns - COLUMNS) * PITCH / 2
     return f"""
-<svg xmlns="http://www.w3.org/2000/svg" width="100" height="36" viewBox="0 0 100 36" role="img" aria-label="{escape(label)}">
+<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="36" viewBox="0 0 {width} 36" role="img" aria-label="{escape(label)}">
   <title>Vote for {escape(name)}</title>
   <style>
     .leaf {{ animation: sway 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 30% 100%; }}
     @keyframes sway {{ 0%, 100% {{ transform: rotate(-7deg); }} 50% {{ transform: rotate(9deg); }} }}
     {REDUCED_MOTION}
   </style>
-  {pill}
+  <g transform="translate({shift:g} 0)">{pill}</g>
 </svg>"""
 
 
@@ -206,7 +209,7 @@ def main() -> None:
                 f"tower-{slug}-{theme_name}.svg",
                 tower(theme_name, index, config, stats.get(name, {}), shares[index], today, has_garden=name == winner),
             )
-            write(f"vote-{slug}-{theme_name}.svg", vote_button(theme_name, name, counts[name], name == winner))
+            write(f"vote-{slug}-{theme_name}.svg", vote_button(theme_name, name, counts[name], name == winner, columns_for(config)))
     print(f"City drawn: {len(TOWERS)} towers, {len(visitors)} visitor windows, garden on {winner or 'no tower yet'}")
 
 
