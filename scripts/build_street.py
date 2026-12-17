@@ -70,10 +70,15 @@ SUITS = ["#2b3a67", "#3a3a46", "#4b5563"]
 PEOPLE_SCALE = 1.5
 
 
+def shadow(half: float, dx: float = 0) -> str:
+    """A soft dark oval under someone's feet, so they stand on the pavement instead of floating."""
+    return f'<ellipse cx="{dx}" cy="0.4" rx="{half}" ry="1.5" fill="#000000" fill-opacity="0.28"/>'
+
+
 def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: str = "#2a2a3a", y: float = FLOOR, can: bool = False, tie: bool = False) -> str:
     """One person in the square, feet at (x, y). About 24 pixels tall before PEOPLE_SCALE.
 
-    Poses: stand, cheer (can in the air, swaying), sit (on a kerb), lie (asleep on the pavement), walk,
+    Poses: stand, drink (can at the mouth), sit (on a kerb), lie (asleep on the pavement), walk,
     smoke (cigarette, puffs of smoke), puke (bent double, noodles coming out).
     """
     if pose == "lie":
@@ -87,31 +92,32 @@ def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: 
             f'<g class="zz" style="animation-delay:-{n * 0.9:.1f}s"><text x="-16" y="-10" font-family="ui-monospace, monospace" font-size="8" font-weight="700" fill="#8f9cff">z</text></g>'
             f'<g class="zz" style="animation-delay:-{n * 0.9 + 1.2:.1f}s"><text x="-13" y="-12" font-family="ui-monospace, monospace" font-size="6" font-weight="700" fill="#8f9cff">z</text></g>'
         )
-        return f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">{body}{zz}</g>'
+        return f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">{shadow(15, -3)}{body}{zz}</g>'
     if pose == "puke":
         noodle = "#f2cf5b"
         body = (
             f'<rect x="-4" y="-8" width="3" height="8" rx="1" fill="{legs}"/><rect x="0" y="-8" width="3" height="8" rx="1" fill="{legs}"/>'
-            f'<g transform="rotate(68 0 -8)"><rect x="-4" y="-19" width="8" height="11" rx="2.4" fill="{coat}"/></g>'
-            f'<path d="M5 -11 L3 -5" stroke="{SKIN}" stroke-width="2" stroke-linecap="round"/>'
-            f'<circle cx="11.5" cy="-9.5" r="3.6" fill="{SKIN}"/><path d="M8.4 -12 a3.6 3.6 0 0 1 6.6 0.6 l-1 1 h-5.6 Z" fill="{hair}"/>'
-            + (f'<rect x="-1" y="-17" width="2" height="7" fill="#c8202e" transform="rotate(68 0 -8)"/>' if coat in SUITS else "")
+            f'<g transform="rotate(42 0 -8)"><rect x="-4" y="-19" width="8" height="11" rx="2.4" fill="{coat}"/></g>'
+            f'<path d="M5 -15 L14.4 -15.5" stroke="{coat}" stroke-width="2" stroke-linecap="round"/><circle cx="14.6" cy="-15.5" r="1.2" fill="{SKIN}"/>'
+            f'<path d="M3 -12 L4 -6" stroke="{coat}" stroke-width="2" stroke-linecap="round"/>'
+            f'<circle cx="9.5" cy="-15" r="3.6" fill="{SKIN}"/><path d="M6.2 -17 a3.6 3.6 0 0 1 6.6 -0.4 l-0.6 1.2 h-5.8 Z" fill="{hair}"/>'
+            + (f'<rect x="-1" y="-17" width="2" height="7" fill="#c8202e" transform="rotate(42 0 -8)"/>' if coat in SUITS else "")
             + f'<ellipse cx="17" cy="0" rx="6" ry="1.6" fill="{noodle}" fill-opacity="0.85"/>'
             + "".join(
-                f'<path class="hurl" style="animation-delay:-{k * 0.2:.1f}s" d="M{13.5 + k} -8 q{2 + k} 2 {1 + k} 4 q-1 2 {1 + k} {3.6 - k * 0.3:.1f}" fill="none" stroke="{noodle}" stroke-width="1.1" stroke-linecap="round"/>'
+                f'<path class="hurl" style="animation-delay:-{k * 0.2:.1f}s" d="M{11.5 + k * 0.8:.1f} -13 q{2 + k} 3 {1 + k} 6 q-1 3 {1.5 + k} {6.6 - k * 0.3:.1f}" fill="none" stroke="{noodle}" stroke-width="1.1" stroke-linecap="round"/>'
                 for k in range(3)
             )
             + f'<circle cx="14" cy="-1.2" r="0.9" fill="#e8743b"/><circle cx="19.5" cy="-0.6" r="0.8" fill="#6bbf59"/>'
         )
-        return f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">{body}</g>'
+        return f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">{shadow(9, 4)}{body}</g>'
     if pose == "sit":
         return (
-            f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">'
+            f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">{shadow(9, 3)}'
             f'<rect x="-1" y="-3" width="11" height="3" rx="1" fill="{legs}"/><rect x="8" y="-3" width="3" height="7" rx="1" fill="{legs}"/>'
             f'<rect x="-4" y="-14" width="8" height="11" rx="2.4" fill="{coat}"/>'
             f'<circle cx="0" cy="-17.6" r="3.6" fill="{SKIN}"/><path d="M-3.6 -18 a3.6 3.6 0 0 1 7.2 0 v-1 h-7.2 Z" fill="{hair}"/>'
-            f'<path d="M3 -11 L7 -14" stroke="{SKIN}" stroke-width="2" stroke-linecap="round"/>'
-            + (chuhai_can(8, -12, 8, 30) if can else "")
+            f'<path d="M3 -11 L7 -7" stroke="{SKIN}" stroke-width="2" stroke-linecap="round"/>'
+            + (chuhai_can(8, -3, 7) if can else "")
             + "</g>"
         )
     swing = ""
@@ -122,14 +128,14 @@ def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: 
         f'<g{swing.replace("step", "step back") if swing else ""}><rect x="0.6" y="-8" width="3" height="8" rx="1" fill="{legs}"/></g>'
     )
     arm = (
-        f'<path d="M3.5 -15 L7 -22" stroke="{SKIN}" stroke-width="2" stroke-linecap="round"/>{chuhai_can(7.4, -21, 9, 15)}'
-        if pose == "cheer" else
+        f'<path d="M3.5 -15 L6.6 -17.6 L4.6 -19.6" fill="none" stroke="{SKIN}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>{chuhai_can(5.6, -17.2, 7, -48)}'
+        if pose == "drink" else
         f'<path d="M3.5 -15 L8 -25" stroke="{SKIN}" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="-31" width="4" height="6.5" rx="1" fill="#2a2a3a"/>'
         f'<circle class="flash" cx="8.5" cy="-29" r="5" fill="#ffffff"/>'
         if pose == "selfie" else
         f'<path d="M3.5 -15 L6.5 -18.5 L2.4 -20.6" fill="none" stroke="{SKIN}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
         f'<rect x="1.6" y="-21.2" width="5" height="1.1" fill="#f4efe6"/><circle class="flick" cx="6.8" cy="-20.65" r="0.9" fill="#ff7a2f"/>'
-        + "".join(f'<circle class="puff" style="animation-delay:-{n * 0.4 + k * 1.1:.1f}s" cx="7.5" cy="-23" r="{1.6 + k * 0.3:.1f}" fill="#d8d8e0"/>' for k in range(3))
+        + "".join(f'<circle class="puff" style="animation-delay:-{n * 0.4 + k * 1.1:.1f}s" cx="7.5" cy="-23" r="{1.2 + k * 0.25:.2f}" fill="#d8d8e0" fill-opacity="0.8"/>' for k in range(3))
         if pose == "smoke" else
         f'<path d="M3.6 -15 L5 -9" stroke="{coat}" stroke-width="2" stroke-linecap="round"/>' + (chuhai_can(6, -6, 8) if can else "")
     )
@@ -140,8 +146,7 @@ def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: 
         + (f'<rect x="-4" y="-24.2" width="8" height="1.8" fill="#c8202e"/><path d="M3.6 -23.4 l4 3 l-1 1.2 Z" fill="#c8202e"/>' if tie else "")
         + (f'<rect x="-1" y="-17" width="2" height="7" fill="#c8202e"/>' if coat in SUITS and not tie else "")
     )
-    sway = f' class="sway" style="animation-delay:-{n * 0.7:.1f}s"' if pose == "cheer" else ""
-    return f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})"><g{sway}>{body}</g></g>'
+    return f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">{shadow(7)}{body}</g>'
 
 
 def kabukicho_gate(theme_name: str, is_night: bool, festive: bool) -> str:
@@ -369,29 +374,32 @@ def square(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
     students = ["#e26d5a", "#4f9d69", "#3d6fd1", "#d9a23a", "#8a5cd1", "#2b2b38"]
     suits = SUITS
     crowd = (
-        person(395, students[0], "lie", 0, can=True)
-        + person(470, students[1], "sit", 1, can=True, y=FLOOR - 2)
-        + person(556, suits[1], "smoke", 2)
-        + person(616, students[3], "smoke", 3, hair="#c9853f")
-        + person(640, suits[2], "smoke", 15, tie=True)
-        + person(672, suits[0], "stand", 4, can=True)
-        + person(694, students[4], "puke", 5, hair="#6b3b1f")
-        + person(780, students[5], "lie", 6, can=True)
-        + person(190, suits[1], "stand", 7, can=True)
-        + person(240, students[0], "cheer", 8, hair="#6b3b1f")
-        + person(140, suits[0], "cheer", 9, tie=True)
-        + person(330, students[3], "selfie", 10, hair="#c9853f")
-        + person(350, students[4], "smoke", 11, hair="#e8e2d0")
+        # three salarymen under the gate, finishing a round
+        person(150, suits[0], "stand", 9, can=True)
+        + person(176, suits[1], "drink", 7, tie=True)
+        + person(204, students[0], "drink", 8, hair="#6b3b1f")
+        + person(262, students[3], "selfie", 10, hair="#c9853f")
+        # outside the ramen shop: one sat on the kerb, one asleep
+        + person(392, students[1], "sit", 1, can=True, y=FLOOR - 2)
+        + person(452, students[5], "lie", 0, can=True)
+        # the smoking spot
+        + person(558, suits[1], "smoke", 2)
+        + person(614, students[3], "smoke", 3, hair="#c9853f")
+        + person(638, suits[2], "smoke", 11, tie=True)
+        # a friend waits while he throws up his ramen against the lamp post
+        + person(722, students[2], "drink", 4)
+        + person(758, students[4], "puke", 5, hair="#6b3b1f")
+        # at the station: people going home
+        + person(1010, suits[1], "stand", 13)
+        + person(1052, students[1], "drink", 14)
         + person(1096, suits[2], "stand", 12)
-        + person(1010, suits[1], "smoke", 13)
-        + person(1052, students[1], "stand", 14, can=True)
     )
-    litter = "".join(chuhai_can(x, FLOOR + 2, 11, tilt) for x, tilt in [(360, 90), (430, -90), (505, 80), (612, 90), (728, 100), (808, -80), (870, 90), (282, 90)])
+    litter = "".join(chuhai_can(x, FLOOR + 2, 11, tilt) for x, tilt in [(420, 90), (510, 80), (600, 90), (868, 90)])
     rolling = f'<g class="roll"><g class="spin">{chuhai_can(0, FLOOR + 1, 11, 90)}</g></g>'
     bubble = (
-        f'<g class="pop"><rect x="218" y="{FLOOR - 66}" width="54" height="15" rx="7" fill="#ffffff"/>'
-        f'<path d="M234 {FLOOR - 52} l-3 6 l8 -6 Z" fill="#ffffff"/>'
-        f'<text x="245" y="{FLOOR - 55}" text-anchor="middle" font-family="{JP}" font-size="9" font-weight="800" fill="#1d1a24">かんぱーい</text></g>'
+        f'<g class="pop"><rect x="164" y="{FLOOR - 66}" width="54" height="15" rx="7" fill="#ffffff"/>'
+        f'<path d="M180 {FLOOR - 52} l-3 6 l8 -6 Z" fill="#ffffff"/>'
+        f'<text x="191" y="{FLOOR - 55}" text-anchor="middle" font-family="{JP}" font-size="9" font-weight="800" fill="#1d1a24">かんぱーい</text></g>'
     )
     walkers = "".join(
         f'<g class="walk" style="animation-duration:{secs}s;animation-delay:-{delay}s">{person(0, coat, "walk", i, y=FLOOR + 5)}</g>'
@@ -401,15 +409,30 @@ def square(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
         f'<ellipse cx="{x}" cy="{STREET_HEIGHT}" rx="{9 + scatter(x, 7) % 6}" ry="{2.4 + scatter(7, x) % 3 * 0.6:.1f}" fill="{SNOW[theme_name][0]}" fill-opacity="0.9"/>'
         for x in range(0, WIDTH + 12, 17)
     ) if festive else ""
+    pools = "".join(
+        f'<ellipse cx="{cx}" cy="{FLOOR + 3}" rx="{rx}" ry="11" fill="{color}" opacity="{alpha}" filter="url(#glow)"/>'
+        for cx, rx, color, alpha in [
+            (190, 120, "#ff3d4f", 0.30),   # under the red gate
+            (402, 52, "#ffcf8a", 0.30),    # ramen shop
+            (515, 50, "#eaf6ff", 0.32),    # konbini
+            (616, 46, "#ff4fa3", 0.26),    # pachinko
+            (735, 60, "#b78bff", 0.24),    # karaoke
+            (835, 36, "#dff4ff", 0.30),    # vending machines
+            (1050, 120, "#fff1cf", 0.30),  # station
+        ]
+    ) if is_night else ""
+    shade = (
+        f'<rect y="{top}" width="{WIDTH}" height="{SQUARE_HEIGHT}" fill="url(#dusk)"/>'
+    )
     return (
-        f'<rect y="{top}" width="{WIDTH}" height="{SQUARE_HEIGHT}" fill="{ground}"/>{tiles}'
+        f'<rect y="{top}" width="{WIDTH}" height="{SQUARE_HEIGHT}" fill="{ground}"/><g opacity="0.45">{tiles}</g>{shade}'
         f'{back_shops(theme_name, theme, festive, is_night)}'
         f'{kabukicho_gate(theme_name, is_night, festive)}'
         f'{station(theme_name, theme, festive, is_night)}'
         f'{vending_machines(theme_name, theme, festive, is_night)}'
         f'{street_lamp(449, theme, is_night)}{street_lamp(784, theme, is_night)}'
         f'{smoking_spot(theme, is_night)}'
-        f'{litter}{crow(872)}{cat(1150)}{crowd}{bubble}{rolling}{walkers}{snow_edge}'
+        f'{pools}{litter}{crow(872)}{cat(1150)}{crowd}{bubble}{rolling}{walkers}{snow_edge}'
     )
 
 
@@ -451,6 +474,7 @@ def street(theme_name: str) -> str:
 <svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{STREET_HEIGHT}" viewBox="0 0 {WIDTH} {STREET_HEIGHT}" role="img" aria-label="{spoken}">
   <title>Kabukicho and the station square</title>
   <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="{0.28 if theme_name == "dark" else 0.08}"/><stop offset="0.7" stop-color="#000000" stop-opacity="0"/></linearGradient>
     <clipPath id="road"><rect width="{WIDTH}" height="{STREET_HEIGHT}" rx="10"/></clipPath>
     <filter id="glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
   </defs>
@@ -460,8 +484,6 @@ def street(theme_name: str) -> str:
     .left {{ animation-name: left; }}
     @keyframes right {{ from {{ transform: translateX(-130px); }} to {{ transform: translateX({WIDTH + 70}px); }} }}
     @keyframes left {{ from {{ transform: translateX({WIDTH + 70}px); }} to {{ transform: translateX(-130px); }} }}
-    .sway {{ animation: sway 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }}
-    @keyframes sway {{ 0%, 100% {{ transform: rotate(-7deg); }} 50% {{ transform: rotate(7deg); }} }}
     .zz {{ animation: zz 3.6s ease-out infinite; }}
     @keyframes zz {{ 0% {{ opacity: 0; transform: translate(0, 0); }} 20% {{ opacity: 1; }} 100% {{ opacity: 0; transform: translate(6px, -14px); }} }}
     .bulb {{ animation: bulb 1.5s steps(2) infinite; }}
