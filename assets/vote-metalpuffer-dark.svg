@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="36" viewBox="0 0 128 36" role="img" aria-label="Vote for metalpuffer to get the rooftop garden. 0 votes so far.">
+  <title>Vote for metalpuffer</title>
+  <style>
+    .leaf { animation: sway 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 30% 100%; }
+    @keyframes sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <g transform="translate(14 0)"><rect x="27.5" y="5.5" width="32" height="25" rx="12.5" fill="#1c1733" fill-opacity="0.7" stroke="#2b2545"/><path class="leaf" d="M41 24 q-5 -9.5 5 -11 q1.6 9.5 -5 11z" fill="#5fbf7a"/></g>
+</svg>

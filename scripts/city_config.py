@@ -11,17 +11,23 @@ HUES = {
     "amber": ("#ffc857", "#c4850f"),
     "pink": ("#ff8fb3", "#d2487a"),
     "cream": ("#f6e7c8", "#8a6f3c"),
+    "red": ("#ff6470", "#c8323f"),
+    "ice": ("#a9d8ff", "#2f6fb0"),
 }
 
-# Left to right. Flagship towers stand three floors taller. `crown` is the shape of the top:
-# flat (with something on the roof), step (one setback) or spire (two setbacks and a tall mast).
+# Left to right. Flagship towers are the main projects: they stand in the middle,
+# three floors taller and two windows wider than the rest.
+# `crown` is the shape of the top: flat (with something on the roof),
+# step (one setback) or spire (two setbacks and a tall mast). `lift` adds floors.
 TOWERS = [
     {"repo": "korg", "url": "https://github.com/New1Direction/korg", "hue": "coral", "crown": "step"},
     {"repo": "OntologyEX", "url": "https://github.com/New1Direction/OntologyEX", "hue": "violet", "crown": "flat"},
     {"repo": "ningen-shikkaku", "url": "https://github.com/New1Direction/ningen-shikkaku", "hue": "pink", "crown": "flat"},
     {"repo": "korgex", "url": "https://github.com/New1Direction/korgex", "hue": "amber", "crown": "step"},
-    {"repo": "repo.ing", "url": "https://repo.ing", "flagship": True, "hue": "mint", "crown": "spire"},
-    {"repo": "ohiyo", "url": "https://ohiyo.gg", "flagship": True, "hue": "cream", "crown": "spire"},
+    {"repo": "metalpuffer", "url": "https://github.com/New1Direction/metalpuffer", "flagship": True, "hue": "ice", "crown": "step"},
+    {"repo": "repo.ing", "url": "https://repo.ing", "flagship": True, "lift": 2, "hue": "mint", "crown": "spire"},
+    {"repo": "Recodeing", "url": "https://github.com/New1Direction/Recodeing", "flagship": True, "hue": "red", "crown": "step"},
+    {"repo": "ohiyo", "url": "https://ohiyo.gg", "hue": "cream", "crown": "spire"},
     {"repo": "webmcp-anything", "url": "https://github.com/New1Direction/webmcp-anything", "hue": "cyan", "crown": "flat"},
     {"repo": "RepoLens", "url": "https://github.com/New1Direction/RepoLens", "hue": "coral", "crown": "step"},
     {"repo": "okto", "url": "https://github.com/New1Direction/okto", "hue": "violet", "crown": "flat"},

@@ -12,6 +12,7 @@ from html import escape
 from pathlib import Path
 
 from city_config import THEMES
+from drawing import SNOW, XMAS_GREEN, XMAS_GOLD, is_christmas, scatter
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -37,7 +38,19 @@ VEHICLES = [
 ]
 
 
-def vehicle(theme: dict, index: int, lane: int, length: int, seconds: int, delay: float, heads_right: bool, color: str, is_night: bool) -> str:
+TREE_ON_ROOF = {0, 4}   # at Christmas these cars take a tree home on the roof
+
+
+def roof_tree(length: int) -> str:
+    x = length / 2
+    return (
+        f'<path d="M{x - 9} -0.5 L{x + 9} -0.5" stroke="#5a3a24" stroke-width="1.4"/>'
+        f'<path d="M{x - 10} -1 L{x + 8} -1 L{x + 10} -4 L{x - 6} -6.5 Z" fill="{XMAS_GREEN}"/>'
+        f'<path d="M{x - 4} -1 l1 -5 M{x + 3} -1 l1 -4" stroke="{XMAS_GOLD}" stroke-width="0.9"/>'
+    )
+
+
+def vehicle(theme: dict, index: int, lane: int, length: int, seconds: int, delay: float, heads_right: bool, color: str, is_night: bool, festive: bool = False) -> str:
     front = length if heads_right else 0
     back = 0 if heads_right else length
     beam_to = front + (60 if heads_right else -60)
@@ -47,7 +60,7 @@ def vehicle(theme: dict, index: int, lane: int, length: int, seconds: int, delay
     )
     return (
         f'<g class="v {"right" if heads_right else "left"}" style="animation-duration:{seconds}s;animation-delay:{delay}s">'
-        f'<g transform="translate(0 {lane})">{beam}'
+        f'<g transform="translate(0 {lane})">{beam}{roof_tree(length) if festive and index in TREE_ON_ROOF else ""}'
         f'<rect width="{length}" height="11" rx="4" fill="{theme[color]}"/>'
         f'<rect x="{length * 0.28:.0f}" y="2" width="{length * 0.44:.0f}" height="4" rx="2" fill="{theme["cell_a"]}" fill-opacity="0.75"/>'
         f'<circle cx="{front + (-2 if heads_right else 2)}" cy="5.5" r="1.8" fill="#fff3c4"/>'
@@ -60,7 +73,13 @@ def street(theme_name: str) -> str:
     theme = THEMES[theme_name]
     is_night = theme_name == "dark"
     dashes = "".join(f'<rect x="{x}" y="22" width="22" height="2" rx="1" fill="{theme["soft"]}" fill-opacity="0.5"/>' for x in range(8, WIDTH, 52))
-    traffic = "".join(vehicle(theme, i, *spec, is_night) for i, spec in enumerate(VEHICLES))
+    festive = is_christmas(date.today())
+    traffic = "".join(vehicle(theme, i, *spec, is_night, festive) for i, spec in enumerate(VEHICLES))
+    snow, _shade = SNOW[theme_name]
+    kerbs = "".join(
+        f'<ellipse cx="{x}" cy="{y}" rx="{9 + scatter(x, y) % 6}" ry="{2.2 + scatter(y, x) % 3 * 0.6:.1f}" fill="{snow}" fill-opacity="0.9"/>'
+        for x in range(0, WIDTH + 12, 17) for y in (0, STREET_HEIGHT)
+    ) if festive else ""
     return f"""
 <svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{STREET_HEIGHT}" viewBox="0 0 {WIDTH} {STREET_HEIGHT}" role="img" aria-label="A street with traffic running under the towers.">
   <title>The street</title>
@@ -79,6 +98,7 @@ def street(theme_name: str) -> str:
     <rect y="{STREET_HEIGHT - 1.5}" width="{WIDTH}" height="1.5" fill="{theme["ground"]}"/>
     {dashes}
     {traffic}
+    {kerbs}
   </g>
 </svg>"""
 

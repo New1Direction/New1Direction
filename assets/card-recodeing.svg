@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="176" viewBox="0 0 600 176" role="img" aria-label="Recodeing: A coding agent you can leave running: sandboxed, can&#x27;t push, stops at the spend limit you set. Rust. 4 stars.">
+  <title>Recodeing</title>
+  <style>
+    .entry { opacity: 0; animation: entry 4s ease-out infinite; }
+    .cursor { animation: cursor 1.1s steps(1) infinite; }
+    @keyframes entry { 0% { opacity: 0; transform: translateX(-6px); } 10%, 85% { opacity: .55; transform: none; } 100% { opacity: 0; } }
+    @keyframes cursor { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect x="0.5" y="0.5" width="599" height="175" rx="16.5" fill="#110f20" stroke="#2b2545"/>
+  <rect x="416" y="44" width="166" height="112" rx="12" fill="#0b0a17"/>
+  <text x="28" y="48" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="21" font-weight="700" fill="#f6f1e7">Recodeing</text>
+  <circle cx="452" cy="28" r="5" fill="#dea584"/>
+  <text x="462" y="33" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a9a4c2">Rust</text>
+  <text x="572" y="33" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#f6f1e7" fill-opacity="0.85">★ 4</text>
+  <text x="28" y="84" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">A coding agent you can leave running:</text>
+<text x="28" y="107" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">sandboxed, can&#x27;t push, stops at the spend</text>
+<text x="28" y="130" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">limit you set.</text>
+  <g transform="translate(426 50)"><rect x="2" y="12" width="142" height="80" rx="10" fill="none" stroke="#ff7a59" stroke-width="2" stroke-dasharray="6 5"/><rect class="entry" style="animation-delay:0.0s" x="10" y="24" width="60" height="6" rx="3" fill="#a9a4c2"/><rect class="entry" style="animation-delay:0.8s" x="10" y="38" width="44" height="6" rx="3" fill="#a9a4c2"/><rect class="entry" style="animation-delay:1.6s" x="10" y="52" width="70" height="6" rx="3" fill="#a9a4c2"/><rect class="entry" style="animation-delay:2.4s" x="10" y="66" width="52" height="6" rx="3" fill="#a9a4c2"/><text x="92" y="58" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#f6f1e7">&gt;</text><rect class="cursor" x="108" y="44" width="9" height="16" rx="2" fill="#ff7a59"/><g transform="translate(118 2)"><path d="M4 10 v-4 a5 5 0 0 1 10 0 v4" fill="none" stroke="#f6f1e7" stroke-width="2.2"/><rect x="1" y="10" width="16" height="12" rx="3" fill="#f6f1e7"/><circle cx="9" cy="16" r="2" fill="#110f20"/></g></g>
+</svg>

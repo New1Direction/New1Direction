@@ -1,6 +1,9 @@
 """The sky above the city: the headline in lights, tonight's moon, the season's
 weather, a banner plane, and three rows of far-off buildings that drift past.
 
+From December 1 to January 6 the snow turns to flakes, the far-off roofs
+whiten and Santa's sleigh takes over from the plane to tow the banner.
+
 The nearest row of buildings is cut out of the picture, so the page itself
 shows through as their silhouette whatever theme the reader uses.
 """
@@ -11,7 +14,7 @@ from datetime import date
 from html import escape
 
 from city_config import THEMES
-from drawing import MONO, REDUCED_MOTION, SANS, scatter
+from drawing import MONO, REDUCED_MOTION, SANS, SNOW, XMAS_GOLD, XMAS_RED, is_christmas, scatter
 from pixelfont import pixel_cells
 
 HEADLINE = "i like computers"
@@ -20,7 +23,9 @@ TEXT_LEFT = 64
 HEADLINE_TOP = 100
 HEADLINE_PITCH = 13
 
-SPOKEN = "i like computers. ares builds open source that earns, chat that feels like home, and AI agents that keep their receipts."
+TAGLINE = ("Open source that earns. Reinforcement learning on Apple silicon.", "A coding agent you can leave running.")
+SPOKEN = ("i like computers. ares builds repo.ing, open source that earns; metalpuffer, reinforcement learning on Apple silicon; "
+          "and Recodeing, a coding agent you can leave running.")
 
 
 # ----------------------------------------------------------------- weather
@@ -44,14 +49,22 @@ def is_celebration(today: date, joined: str) -> bool:
 def weather(theme: dict, today: date, is_night: bool) -> tuple[str, str]:
     """Snow, petals, fireflies or leaves, depending on the season."""
     season = season_of(today)
+    festive = is_christmas(today)
     drop = HEIGHT + 30
     pieces = []
-    for i in range(30):
+    for i in range(44 if festive else 30):
         x = 30 + (i * 173) % 1140
         delay = (i * 0.83) % 11
         duration = 10 + (i * 7) % 7
         style = f"animation-delay:-{delay:.1f}s;animation-duration:{duration}s"
-        if season == "winter":
+        if festive and i % 3 == 0:
+            # A six-armed flake that turns as it falls.
+            size = 4 + i % 4
+            arms = "".join(f'<line x1="0" y1="{-size}" x2="0" y2="{size}" transform="rotate({a})"/>' for a in (0, 60, 120))
+            pieces.append(
+                f'<g transform="translate({x} -12)"><g class="fall" style="{style}"><g class="spin" stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.5" stroke-linecap="round">{arms}</g></g></g>'
+            )
+        elif season == "winter" or festive:
             pieces.append(f'<circle class="fall" style="{style}" cx="{x}" cy="-10" r="{2 + i % 3}" fill="#ffffff" fill-opacity="0.85"/>')
         elif season == "spring":
             pieces.append(f'<ellipse class="fall sway" style="{style}" cx="{x}" cy="-10" rx="5" ry="2.6" fill="#ffb7c9" fill-opacity="0.9"/>')
@@ -67,6 +80,8 @@ def weather(theme: dict, today: date, is_night: bool) -> tuple[str, str]:
     .fall {{ animation: fall 11s linear infinite; }}
     .sway {{ animation-name: fallsway; }}
     .fly {{ animation: fly 6s ease-in-out infinite; }}
+    .spin {{ animation: spin 7s linear infinite; }}
+    @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
     @keyframes fall {{ from {{ transform: translateY(0); }} to {{ transform: translateY({drop}px); }} }}
     @keyframes fallsway {{ 0% {{ transform: translate(0, 0) rotate(0deg); }} 25% {{ transform: translate(26px, {q:.0f}px) rotate(60deg); }} 50% {{ transform: translate(-8px, {2 * q:.0f}px) rotate(140deg); }} 75% {{ transform: translate(22px, {3 * q:.0f}px) rotate(220deg); }} 100% {{ transform: translate(0, {drop}px) rotate(300deg); }} }}
     @keyframes fly {{ 0%, 100% {{ opacity: .1; transform: translate(0, 0); }} 50% {{ opacity: 1; transform: translate(14px, -10px); }} }}"""
@@ -128,6 +143,7 @@ def moon(theme: dict, sky_color: str, today: date) -> str:
 
 # ------------------------------------------------------------------- plane
 BANNER_TEXT = "tokenize your repo · repo.ing"
+XMAS_BANNER_TEXT = "merry christmas · repo.ing"
 BANNER_SLICE = 10.5     # width of one strip of cloth; every letter gets its own strip
 BANNER_HEIGHT = 26
 BANNER_GAP = 76         # from the plane's middle back to the banner's leading edge
@@ -137,19 +153,20 @@ PLANE_SPEED = 35        # pixels a second
 FLIGHT_LEAD = 60        # how far left of the picture the plane starts
 
 
-def banner_length() -> float:
+def banner_length(message: str = BANNER_TEXT) -> float:
     """One strip per letter plus a blank strip at each end."""
-    return (len(BANNER_TEXT) + 2) * BANNER_SLICE
+    return (len(message) + 2) * BANNER_SLICE
 
 
-def banner(theme: dict) -> str:
+def banner(theme: dict, message: str = BANNER_TEXT, cloth_color: str = "") -> str:
     """The towed banner, cut into strips that ripple from the pole to the tail.
 
     The cloth is sized from the words, one letter to a strip, so the message
     always fits whatever font the viewer's device picks.
     """
     half = BANNER_HEIGHT / 2
-    strips = len(BANNER_TEXT) + 2
+    strips = len(message) + 2
+    cloth_color = cloth_color or theme["accent"]
     parts = []
     for k in range(strips):
         right = -BANNER_GAP - k * BANNER_SLICE
@@ -160,15 +177,15 @@ def banner(theme: dict) -> str:
             # The free end is cut into a swallowtail.
             cloth = (
                 f'<path d="M{right + 0.4:.1f} {-half} L{left - 9:.1f} {-half} L{left - 1:.1f} 0 '
-                f'L{left - 9:.1f} {half} L{right + 0.4:.1f} {half} Z" fill="{theme["accent"]}"/>'
+                f'L{left - 9:.1f} {half} L{right + 0.4:.1f} {half} Z" fill="{cloth_color}"/>'
             )
         else:
-            cloth = f'<rect x="{left - 0.4:.1f}" y="{-half}" width="{BANNER_SLICE + 0.8:.1f}" height="{BANNER_HEIGHT}" fill="{theme["accent"]}"/>'
+            cloth = f'<rect x="{left - 0.4:.1f}" y="{-half}" width="{BANNER_SLICE + 0.8:.1f}" height="{BANNER_HEIGHT}" fill="{cloth_color}"/>'
         trim = (
             f'<rect x="{left - 0.4:.1f}" y="{-half + 2.5}" width="{BANNER_SLICE + 0.8:.1f}" height="1.2" fill="#ffffff" fill-opacity="0.35"/>'
             f'<rect x="{left - 0.4:.1f}" y="{half - 3.7}" width="{BANNER_SLICE + 0.8:.1f}" height="1.2" fill="#ffffff" fill-opacity="0.35"/>'
         )
-        letter = BANNER_TEXT[len(BANNER_TEXT) - k] if 1 <= k <= len(BANNER_TEXT) else " "
+        letter = message[len(message) - k] if 1 <= k <= len(message) else " "
         text = (
             f'<text x="{(left + right) / 2:.1f}" y="5.2" text-anchor="middle" font-family="{MONO}" font-size="15" font-weight="700" fill="#ffffff">{escape(letter)}</text>'
             if letter != " " else ""
@@ -210,6 +227,55 @@ def plane(theme: dict) -> str:
     return f'<g class="ship"><g class="shipbob">{banner(theme)}{craft}</g></g>'
 
 
+def reindeer(x: float, y: float, delay: float, lead: bool) -> str:
+    """One reindeer at a gallop. The lead one has the red nose."""
+    coat, tan = "#9a6440", "#e6cfa8"
+    legs = (
+        f'<g class="legs" style="animation-delay:-{delay:.2f}s" stroke="{coat}" stroke-width="1.9" stroke-linecap="round">'
+        f'<path d="M-9 3 l-4 7 M6 3 l5 6"/></g>'
+        f'<g class="legs" style="animation-delay:-{delay + 0.18:.2f}s" stroke="{coat}" stroke-width="1.9" stroke-linecap="round">'
+        f'<path d="M-6 3 l2 7 M9 3 l-2 7"/></g>'
+    )
+    nose = (
+        f'<circle cx="19.6" cy="-9.4" r="4.2" fill="{XMAS_RED}" fill-opacity="0.35" class="nose"/>'
+        f'<circle cx="19.6" cy="-9.4" r="1.9" fill="#ff2e3e" class="nose"/>'
+        if lead else f'<circle cx="19.4" cy="-9.4" r="1.1" fill="#2a1a12"/>'
+    )
+    return (
+        f'<g transform="translate({x} {y})">{legs}'
+        f'<path d="M-12 -3 l-4 -3 l1 4 Z" fill="{tan}"/>'
+        f'<rect x="-12" y="-5" width="23" height="9" rx="4.5" fill="{coat}"/>'
+        f'<path d="M6 -3 L11 -12 L17 -12.5 L20 -9.5 L14 -7.5 L12 -1 Z" fill="{coat}"/>'
+        f'<path d="M13 -12 l-2 -6 m1 3 l-3.5 -1.5 M15.5 -12.5 l1.5 -6 m-0.6 3 l3.5 -1.4" fill="none" stroke="{tan}" stroke-width="1.3" stroke-linecap="round"/>'
+        f'<rect x="-2" y="-5" width="3" height="9" fill="{XMAS_RED}"/><circle cx="-0.5" cy="4.5" r="1.4" fill="{XMAS_GOLD}"/>'
+        f'{nose}</g>'
+    )
+
+
+def sleigh(theme: dict) -> str:
+    """Santa's sleigh and two reindeer, towing a Christmas banner in place of the plane."""
+    skin, white = "#f2c6a0", "#ffffff"
+    reins = f'<path d="M8 -6 Q22 -1 36 -3 M36 -3 Q50 0 66 -3" fill="none" stroke="{XMAS_GOLD}" stroke-width="1" stroke-opacity="0.9"/>'
+    craft = (
+        # the sack of presents, then Santa, then the sleigh's body in front of them both
+        f'<path d="M-35 -9 Q-38 -22 -30 -24 Q-27 -27 -24 -24 Q-18 -21 -21 -9 Z" fill="#c8954f"/>'
+        f'<rect x="-31" y="-20" width="6" height="6" fill="{XMAS_RED}"/><rect x="-28.6" y="-20" width="1.2" height="6" fill="{XMAS_GOLD}"/>'
+        f'<rect x="-17" y="-17" width="12" height="12" rx="4" fill="{XMAS_RED}"/>'
+        f'<circle cx="-10" cy="-20" r="3.4" fill="{skin}"/>'
+        f'<path d="M-14 -20 Q-10 -12 -6 -20 Q-8 -16.5 -10 -16.5 Q-12 -16.5 -14 -20 Z" fill="{white}"/>'
+        f'<path d="M-14.5 -22 L-6 -22 L-12.5 -30 Z" fill="{XMAS_RED}"/><circle cx="-12.8" cy="-30" r="1.8" fill="{white}"/>'
+        f'<rect x="-15" y="-23.2" width="9.6" height="2.4" rx="1.2" fill="{white}"/>'
+        f'<path d="M-4 -12 L5 -8" stroke="{skin}" stroke-width="2.2" stroke-linecap="round"/>'
+        f'<path d="M-37 -12 L-33 6 L3 6 Q11 6 11 -2 Q11 -7 7 -7 Q4 -7 4 -4 Q4 -1 0 -1 L-21 -1 L-25 -12 Z" fill="{XMAS_RED}"/>'
+        f'<path d="M-35.5 -5 L-21.8 -5 M-33 2 H3" stroke="{XMAS_GOLD}" stroke-width="1.4" stroke-linecap="round"/>'
+        f'<path d="M-30 6 v5 M-4 6 v5 M-38 11 H6 Q14 11 14 4" fill="none" stroke="{XMAS_GOLD}" stroke-width="2" stroke-linecap="round"/>'
+    )
+    deer = reindeer(34, 2, 0.0, False) + reindeer(64, 1, 0.3, True)
+    return (
+        f'<g class="ship"><g class="shipbob">{banner(theme, XMAS_BANNER_TEXT, XMAS_RED)}{reins}{craft}{deer}</g></g>'
+    )
+
+
 # ------------------------------------------------------- far-off buildings
 # (colour key, lowest roofline, highest roofline, narrowest, widest, seconds to drift one picture-width)
 DRIFTING_ROWS = [("far", 356, 286, 34, 86, 320), ("mid", 398, 326, 26, 64, 210)]
@@ -236,26 +302,33 @@ def roofline(seed: int, low: float, high: float, narrow: int, wide: int) -> list
     return buildings
 
 
-def drifting_row(theme: dict, index: int, spec: tuple) -> str:
+def drifting_row(theme: dict, index: int, spec: tuple, snowy: bool = False) -> str:
     """A row drawn twice side by side, so it can slide one width and loop without a seam."""
     key, low, high, narrow, wide, _seconds = spec
     shapes = []
+    caps = []
     for i, (x, top, span) in enumerate(roofline(index + 1, low, high, narrow, wide)):
         for shift in (0, WIDTH):
             shapes.append(f'<rect x="{x + shift:.0f}" y="{top:.0f}" width="{span + 0.6:.1f}" height="{HEIGHT - top:.0f}"/>')
+            if snowy:
+                caps.append(f'<rect x="{x + shift + 1:.0f}" y="{top - 1.5:.1f}" width="{span - 1.4:.1f}" height="3" rx="1.5"/>')
             if scatter(index, i, 4) < 24 and span > 30:
                 shapes.append(f'<rect x="{x + shift + span / 2 - 0.9:.1f}" y="{top - 18:.0f}" width="1.8" height="18"/>')
             elif scatter(index, i, 6) < 20 and span > 40:
                 shapes.append(f'<rect x="{x + shift + 8:.0f}" y="{top - 9:.0f}" width="{span - 16:.0f}" height="9"/>')
-    return f'<g class="pan pan{index}" fill="{theme[key]}">{"".join(shapes)}</g>'
+    snow = f'<g fill="#ffffff" fill-opacity="{0.5 + index * 0.2:.1f}">{"".join(caps)}</g>' if caps else ""
+    return f'<g class="pan pan{index}"><g fill="{theme[key]}">{"".join(shapes)}</g>{snow}</g>'
 
 
-def near_row(is_night: bool) -> tuple[str, str]:
-    """The closest buildings, as (the shapes to cut out of the picture, their lit windows)."""
+def near_row(is_night: bool, snow: str = "") -> tuple[str, str]:
+    """The closest buildings, as (the shapes to cut out of the picture, their lit windows).
+    Given a colour in `snow`, each roof gets a cap of it, drawn over the cut-out."""
     low, high, narrow, wide = NEAR_ROW
     cut, lights = [], []
     for i, (x, top, span) in enumerate(roofline(7, low, high, narrow, wide)):
         cut.append(f'<rect x="{x:.0f}" y="{top:.0f}" width="{span + 0.6:.1f}" height="{HEIGHT - top + 1:.0f}"/>')
+        if snow:
+            lights.append(f'<rect x="{x + 0.5:.0f}" y="{top - 2:.0f}" width="{span - 0.4:.1f}" height="3.5" rx="1.6" fill="{snow}" fill-opacity="0.92"/>')
         if scatter(7, i, 4) < 26 and span > 26:
             cut.append(f'<rect x="{x + span / 2 - 1:.1f}" y="{top - 22:.0f}" width="2" height="22"/>')
         if not is_night:
@@ -305,14 +378,16 @@ def sky(theme_name: str, today: date, joined: str) -> str:
         f'<circle class="sun" cx="{SUN_X}" cy="{SUN_Y}" r="{SUN_R}" fill="{theme["orb"]}"/>'
     )
     halo_x, halo_y, halo_r = (MOON_X, MOON_Y, 170) if is_night else (SUN_X, SUN_Y, 230)
+    festive = is_christmas(today)
     falling, falling_css = weather(theme, today, is_night)
     party, party_css = fireworks(theme) if is_celebration(today, joined) else ("", "")
-    rows = "".join(drifting_row(theme, i, spec) for i, spec in enumerate(DRIFTING_ROWS))
+    rows = "".join(drifting_row(theme, i, spec, festive) for i, spec in enumerate(DRIFTING_ROWS))
     pan_css = " ".join(f".pan{i} {{ animation-duration: {spec[5]}s; }}" for i, spec in enumerate(DRIFTING_ROWS))
-    cutout, city_lights = near_row(is_night)
+    cutout, city_lights = near_row(is_night, SNOW[theme_name][0] if festive else "")
     # The plane starts with its nose off the left edge and leaves once the banner's tail has cleared the right.
-    flight_end = round(WIDTH + BANNER_GAP + banner_length() + 40)
-    flight_seconds = round((flight_end + FLIGHT_LEAD) / PLANE_SPEED)
+    flight_end = round(WIDTH + BANNER_GAP + banner_length(XMAS_BANNER_TEXT if festive else BANNER_TEXT) + 40)
+    lead = FLIGHT_LEAD + (40 if festive else 0)   # the reindeer run further ahead than the plane's nose
+    flight_seconds = round((flight_end + lead) / PLANE_SPEED)
     return f"""
 <svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="{SPOKEN}">
   <title>i like computers</title>
@@ -339,10 +414,13 @@ def sky(theme_name: str, today: date, joined: str) -> str:
     .cloth {{ animation: flutter 1.5s ease-in-out infinite; }}
     .prop {{ animation: prop .16s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }}
     .shiplight {{ animation: twinkle 1.4s ease-in-out infinite; }}
+    .legs {{ animation: gallop .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }}
+    .nose {{ animation: twinkle 1.2s ease-in-out infinite; }}
+    @keyframes gallop {{ from {{ transform: rotate(-18deg); }} to {{ transform: rotate(18deg); }} }}
     .pan {{ animation: pan linear infinite; }} {pan_css}
     .glowpulse {{ animation: glowpulse 7s ease-in-out infinite; }}
     @keyframes appear {{ from {{ opacity: 0; transform: translateY(-10px); }} to {{ opacity: 1; transform: none; }} }}
-    @keyframes cross {{ from {{ transform: translate(-{FLIGHT_LEAD}px, {PLANE_LANE_Y}px); }} to {{ transform: translate({flight_end}px, {PLANE_LANE_Y - 3}px); }} }}
+    @keyframes cross {{ from {{ transform: translate(-{lead}px, {PLANE_LANE_Y}px); }} to {{ transform: translate({flight_end}px, {PLANE_LANE_Y - 3}px); }} }}
     @keyframes shipbob {{ 0%, 100% {{ transform: translateY(0); }} 50% {{ transform: translateY(3px); }} }}
     @keyframes flutter {{ 0%, 100% {{ transform: translateY(calc(var(--a) * -1px)); }} 50% {{ transform: translateY(calc(var(--a) * 1px)); }} }}
     @keyframes prop {{ 0%, 100% {{ transform: scaleY(1); }} 50% {{ transform: scaleY(.12); }} }}
@@ -373,15 +451,15 @@ def sky(theme_name: str, today: date, joined: str) -> str:
     {orb}
     {rows}
     <rect y="{HEIGHT - 170}" width="{WIDTH}" height="170" fill="url(#haze)"/>
-    {plane(theme)}
+    {sleigh(theme) if festive else plane(theme)}
     {party}
     {falling}
     <text x="{TEXT_LEFT}" y="72" font-family="{MONO}" font-size="17" fill="{theme["soft"]}" letter-spacing="0.8">ares / New1Direction</text>
     <g class="glowpulse" filter="url(#bloom)">{bloom}</g>
     {headline}
     <rect class="caret" x="{end_x + 2:.1f}" y="{HEADLINE_TOP}" width="10" height="{headline_bottom - HEADLINE_TOP - 3}" rx="2.5" fill="{theme["accent"]}"/>
-    <text x="{TEXT_LEFT}" y="{headline_bottom + 50}" font-family="{SANS}" font-size="25" font-weight="500" fill="{theme["ink"]}" fill-opacity="0.92">Open source that earns. Chat that feels like home.</text>
-    <text x="{TEXT_LEFT}" y="{headline_bottom + 83}" font-family="{SANS}" font-size="25" font-weight="500" fill="{theme["ink"]}" fill-opacity="0.92">AI agents that keep their receipts.</text>
+    <text x="{TEXT_LEFT}" y="{headline_bottom + 50}" font-family="{SANS}" font-size="25" font-weight="500" fill="{theme["ink"]}" fill-opacity="0.92">{escape(TAGLINE[0])}</text>
+    <text x="{TEXT_LEFT}" y="{headline_bottom + 83}" font-family="{SANS}" font-size="25" font-weight="500" fill="{theme["ink"]}" fill-opacity="0.92">{escape(TAGLINE[1])}</text>
   </g>
   {city_lights}
 </svg>"""
