@@ -19,10 +19,11 @@ HUES = {
 # three floors taller and two windows wider than the rest.
 # `crown` is the shape of the top: flat (with something on the roof),
 # step (one setback) or spire (two setbacks and a tall mast). `lift` adds floors.
+# `rooftop: can` swaps a flat roof's kit for a billboard of a 9% lemon chuhai.
 TOWERS = [
     {"repo": "korg", "url": "https://github.com/New1Direction/korg", "hue": "coral", "crown": "step"},
     {"repo": "OntologyEX", "url": "https://github.com/New1Direction/OntologyEX", "hue": "violet", "crown": "flat"},
-    {"repo": "ningen-shikkaku", "url": "https://github.com/New1Direction/ningen-shikkaku", "hue": "pink", "crown": "flat"},
+    {"repo": "ningen-shikkaku", "url": "https://github.com/New1Direction/ningen-shikkaku", "hue": "pink", "crown": "flat", "rooftop": "can"},
     {"repo": "korgex", "url": "https://github.com/New1Direction/korgex", "hue": "amber", "crown": "step"},
     {"repo": "metalpuffer", "url": "https://github.com/New1Direction/metalpuffer", "flagship": True, "hue": "ice", "crown": "step"},
     {"repo": "repo.ing", "url": "https://repo.ing", "flagship": True, "lift": 2, "hue": "mint", "crown": "spire"},

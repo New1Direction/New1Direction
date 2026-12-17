@@ -7,6 +7,9 @@ one can be a link. Flagship towers, the main projects, are two windows wider.
 From December 1 to January 6 the city dresses up for Christmas: snow on every
 roof and at every door, string lights under each roofline, a little tree on
 the flat roofs and a gold star on top of each flagship.
+
+The street is Kabukicho, so every tower carries shop signs across its front
+in neon: karaoke, ramen, the free info centre, all-you-can-drink.
 """
 from __future__ import annotations
 
@@ -16,7 +19,7 @@ from datetime import date
 from html import escape
 
 from city_config import HUES, THEMES
-from drawing import MONO, REDUCED_MOTION, SNOW, XMAS_BULBS, XMAS_GOLD, XMAS_GREEN, XMAS_RED, is_christmas, scatter
+from drawing import JP, MONO, NEON, REDUCED_MOTION, SNOW, XMAS_BULBS, XMAS_GOLD, XMAS_GREEN, XMAS_RED, chuhai_can, is_christmas, scatter
 
 ACTIVE_WITHIN_DAYS = 30
 GARDEN_GREENS = ["#5fbf7a", "#3f9d63", "#2f7a4d"]
@@ -36,6 +39,61 @@ WARM_LIGHT = {"dark": "#ffe2b0", "light": "#e7b469"}
 SIGN_SIZE = 11.5
 SIGN_ADVANCE = SIGN_SIZE * 0.6 + 0.7   # one monospace letter and its spacing
 SIGN_PLATE_X, SIGN_PLATE_WIDTH = 86, 13.5
+
+
+# Kabukicho shop signs, two to a tower, handed out left to right.
+SHOP_SIGNS = ["カラオケ", "無料案内所", "居酒屋", "ラーメン", "飲み放題", "パチンコ", "焼肉", "ゲーセン",
+              "BAR", "漫画喫茶", "朝まで営業", "スナック", "焼鳥", "ホスト", "激安", "ネットカフェ",
+              "カラオケ", "立ち飲み", "大衆酒場", "おでん", "麻雀", "ホテル", "餃子", "回転寿司"]
+
+
+def sign_rows(rows: int, base_rows: int, is_flagship: bool, index: int) -> list[int]:
+    """Which floors of the main block are covered by a shop sign instead of windows."""
+    low = 2 + scatter(index, 11) % 3
+    picks = [low]
+    if is_flagship or rows >= 14:
+        picks.append(min(base_rows - 2, low + 4 + scatter(index, 13) % 4))
+    return [r for r in picks if 0 < r < base_rows - 1]
+
+
+def shop_sign(theme_name: str, theme: dict, left: float, right: float, row: int, word: str, color: str, filled: bool, index: int, is_night: bool) -> str:
+    """One neon shop sign across the front, the height of a floor."""
+    y = GROUND_Y - (row + 1) * PITCH - 1
+    width = right - left - 2
+    size = 9.6
+    room = width - 7
+    natural = len(word) * (size if not word.isascii() else size * 0.62)
+    fit = f' textLength="{room:.1f}" lengthAdjust="spacingAndGlyphs"' if natural > room else ""
+    text = (
+        f'x="{left + 1 + width / 2:.1f}" y="{y + 10.4:.1f}" text-anchor="middle" font-family="{JP}" '
+        f'font-size="{size}" font-weight="700"{fit}'
+    )
+    plate = color if filled else theme["plate"]
+    ink = theme["plate"] if filled else color
+    glow = (
+        f'<rect x="{left + 1}" y="{y}" width="{width}" height="{CELL + 2}" rx="1.6" fill="{color}" filter="url(#b)" opacity="{0.55 if filled else 0.35}"/>'
+        if is_night else ""
+    )
+    flicker = f' class="sign" style="animation-delay:-{index * 1.3:.1f}s"' if index % 2 == 0 else ""
+    return (
+        f'{glow}<g{flicker}><rect x="{left + 1}" y="{y}" width="{width}" height="{CELL + 2}" rx="1.6" fill="{plate}" stroke="{color}" stroke-width="1.2"/>'
+        f'<text {text} fill="{ink}">{escape(word)}</text></g>'
+    )
+
+
+def can_billboard(theme_name: str, theme: dict, left: float, right: float, roof_y: float, is_night: bool) -> str:
+    """A rooftop billboard for a 9% lemon chuhai: one giant can and a cheers."""
+    neon = NEON[theme_name]
+    x0, x1 = left + 2, right + DEPTH_RUN - 2
+    top, bottom = roof_y - 46, roof_y - 12
+    posts = f'<path d="M{x0 + 8} {roof_y} V{bottom} M{x1 - 8} {roof_y} V{bottom}" stroke="{theme["soft"]}" stroke-width="2"/>'
+    board = f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{bottom - top}" rx="2" fill="{theme["plate"]}" stroke="{neon[1]}" stroke-width="1.4"/>'
+    glow = f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{bottom - top}" rx="2" fill="{neon[1]}" filter="url(#b)" opacity="0.4"/>' if is_night else ""
+    words = (
+        f'<text class="sign" x="{(x0 + x1) / 2 + 9:.1f}" y="{top + 19:.1f}" text-anchor="middle" font-family="{JP}" font-size="14" font-weight="800" fill="{neon[1]}">乾杯</text>'
+        f'<text x="{(x0 + x1) / 2 + 9:.1f}" y="{bottom - 4:.1f}" text-anchor="middle" font-family="{MONO}" font-size="9" font-weight="700" fill="{neon[0]}">9% lemon</text>'
+    )
+    return f'{posts}{glow}{board}{chuhai_can(x0 + 13, bottom - 3, 28, -12)}{words}'
 
 
 def columns_for(config: dict) -> int:
@@ -258,7 +316,11 @@ def tower(theme_name: str, index: int, config: dict, stats: dict, guest_windows:
     rows = tower_rows(stars, is_flagship, crown, int(config.get("lift", 0)))
     sections = sections_for(crown, rows, columns)
 
-    slots = [(row, col) for first, end, c0, c1 in sections for row in range(first, end) for col in range(c0, c1 + 1)]
+    base_rows = sections[0][1]
+    signs_at = sign_rows(rows, base_rows, is_flagship, index)
+    # Floors behind a shop sign have no windows, so a visitor's window never lands under one.
+    slots = [(row, col) for first, end, c0, c1 in sections for row in range(first, end) for col in range(c0, c1 + 1)
+             if not (row in signs_at and row < base_rows)]
     order = slots[:]
     random.Random(f"windows-{name}").shuffle(order)
     hue_count, warm_count = round(len(slots) * HUE_SHARE), round(len(slots) * WARM_SHARE)
@@ -266,6 +328,12 @@ def tower(theme_name: str, index: int, config: dict, stats: dict, guest_windows:
     light_of.update({slot: WARM_LIGHT[theme_name] for slot in order[hue_count:hue_count + warm_count]})
     guests = set(order[hue_count + warm_count:hue_count + warm_count + guest_windows])
 
+    neon = NEON[theme_name]
+    signs = "".join(
+        shop_sign(theme_name, theme, *block_edges(sections[0])[:2], row, SHOP_SIGNS[(index * 2 + k) % len(SHOP_SIGNS)],
+                  neon[(index * 2 + k) % len(neon)], (index + k) % 3 == 1, index + k, is_night)
+        for k, row in enumerate(signs_at)
+    )
     cells, glows = [], []
     for n, (row, col) in enumerate(slots):
         x = LEFT + col * PITCH
@@ -303,6 +371,8 @@ def tower(theme_name: str, index: int, config: dict, stats: dict, guest_windows:
     )
     if has_garden:
         rooftop = garden(top_left, top_right, roof_y)
+    elif config.get("rooftop") == "can" and crown == "flat":
+        rooftop = can_billboard(theme_name, theme, top_left, top_right, roof_y, is_night)
     elif crown == "flat" and festive:
         rooftop = roof_tree(top_left, top_right, roof_y)
     elif crown == "flat":
@@ -354,6 +424,7 @@ def tower(theme_name: str, index: int, config: dict, stats: dict, guest_windows:
   {rooftop}
   {bloom}
   {''.join(cells)}
+  {signs}
   {light_bloom}{lights}
   {blade_sign(theme, name, hue, is_night, index, (columns - COLUMNS) * PITCH)}
   <rect x="0" y="{GROUND_Y}" width="{width}" height="2" fill="{theme["ground"]}"/>

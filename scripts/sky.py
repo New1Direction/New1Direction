@@ -5,7 +5,8 @@ From December 1 to January 6 the snow turns to flakes, the far-off roofs
 whiten and Santa's sleigh takes over from the plane to tow the banner.
 
 The nearest row of buildings is cut out of the picture, so the page itself
-shows through as their silhouette whatever theme the reader uses.
+shows through as their silhouette whatever theme the reader uses. It is
+Kabukicho, so those buildings hang tall neon signs, and the far rows glow.
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from datetime import date
 from html import escape
 
 from city_config import THEMES
-from drawing import MONO, REDUCED_MOTION, SANS, SNOW, XMAS_GOLD, XMAS_RED, is_christmas, scatter
+from drawing import JP, MONO, NEON, REDUCED_MOTION, SANS, SNOW, XMAS_GOLD, XMAS_RED, chuhai_can, is_christmas, scatter
 from pixelfont import pixel_cells
 
 HEADLINE = "i like computers"
@@ -143,7 +144,7 @@ def moon(theme: dict, sky_color: str, today: date) -> str:
 
 # ------------------------------------------------------------------- plane
 BANNER_TEXT = "tokenize your repo · repo.ing"
-XMAS_BANNER_TEXT = "merry christmas · repo.ing"
+XMAS_BANNER_TEXT = "merry xmas from kabukicho · repo.ing"
 BANNER_SLICE = 10.5     # width of one strip of cloth; every letter gets its own strip
 BANNER_HEIGHT = 26
 BANNER_GAP = 76         # from the plane's middle back to the banner's leading edge
@@ -265,7 +266,7 @@ def sleigh(theme: dict) -> str:
         f'<path d="M-14 -20 Q-10 -12 -6 -20 Q-8 -16.5 -10 -16.5 Q-12 -16.5 -14 -20 Z" fill="{white}"/>'
         f'<path d="M-14.5 -22 L-6 -22 L-12.5 -30 Z" fill="{XMAS_RED}"/><circle cx="-12.8" cy="-30" r="1.8" fill="{white}"/>'
         f'<rect x="-15" y="-23.2" width="9.6" height="2.4" rx="1.2" fill="{white}"/>'
-        f'<path d="M-4 -12 L5 -8" stroke="{skin}" stroke-width="2.2" stroke-linecap="round"/>'
+        f'<path d="M-4 -12 L1 -17" stroke="{skin}" stroke-width="2.2" stroke-linecap="round"/>{chuhai_can(2, -16, 9, 20)}'
         f'<path d="M-37 -12 L-33 6 L3 6 Q11 6 11 -2 Q11 -7 7 -7 Q4 -7 4 -4 Q4 -1 0 -1 L-21 -1 L-25 -12 Z" fill="{XMAS_RED}"/>'
         f'<path d="M-35.5 -5 L-21.8 -5 M-33 2 H3" stroke="{XMAS_GOLD}" stroke-width="1.4" stroke-linecap="round"/>'
         f'<path d="M-30 6 v5 M-4 6 v5 M-38 11 H6 Q14 11 14 4" fill="none" stroke="{XMAS_GOLD}" stroke-width="2" stroke-linecap="round"/>'
@@ -302,11 +303,13 @@ def roofline(seed: int, low: float, high: float, narrow: int, wide: int) -> list
     return buildings
 
 
-def drifting_row(theme: dict, index: int, spec: tuple, snowy: bool = False) -> str:
-    """A row drawn twice side by side, so it can slide one width and loop without a seam."""
+def drifting_row(theme: dict, index: int, spec: tuple, snowy: bool = False, neon: list[str] | None = None) -> str:
+    """A row drawn twice side by side, so it can slide one width and loop without a seam.
+    Given `neon` colours, some buildings show a strip of sign light."""
     key, low, high, narrow, wide, _seconds = spec
     shapes = []
     caps = []
+    glows = []
     for i, (x, top, span) in enumerate(roofline(index + 1, low, high, narrow, wide)):
         for shift in (0, WIDTH):
             shapes.append(f'<rect x="{x + shift:.0f}" y="{top:.0f}" width="{span + 0.6:.1f}" height="{HEIGHT - top:.0f}"/>')
@@ -316,16 +319,43 @@ def drifting_row(theme: dict, index: int, spec: tuple, snowy: bool = False) -> s
                 shapes.append(f'<rect x="{x + shift + span / 2 - 0.9:.1f}" y="{top - 18:.0f}" width="1.8" height="18"/>')
             elif scatter(index, i, 6) < 20 and span > 40:
                 shapes.append(f'<rect x="{x + shift + 8:.0f}" y="{top - 9:.0f}" width="{span - 16:.0f}" height="9"/>')
+            if neon and scatter(index, i, 8) < 55:
+                color = neon[scatter(i, index, 3) % len(neon)]
+                tall = 12 + scatter(i, 2) % 14
+                glows.append(f'<rect class="st st{i % 3}" x="{x + shift + 4 + scatter(i, 5) % max(1, int(span) - 10):.0f}" y="{top + 5:.0f}" width="3" height="{tall}" rx="1" fill="{color}"/>')
     snow = f'<g fill="#ffffff" fill-opacity="{0.5 + index * 0.2:.1f}">{"".join(caps)}</g>' if caps else ""
-    return f'<g class="pan pan{index}"><g fill="{theme[key]}">{"".join(shapes)}</g>{snow}</g>'
+    lit = f'<g opacity="{0.55 + index * 0.25:.2f}">{"".join(glows)}</g>' if glows else ""
+    return f'<g class="pan pan{index}"><g fill="{theme[key]}">{"".join(shapes)}</g>{snow}{lit}</g>'
 
 
-def near_row(is_night: bool, snow: str = "") -> tuple[str, str]:
-    """The closest buildings, as (the shapes to cut out of the picture, their lit windows).
+# Words on the tall signs that hang off the nearest buildings, read top to bottom.
+TALL_SIGNS = ["カラオケ", "酒場", "ラーメン", "ホテル", "焼肉", "スナック", "麻雀", "BAR", "居酒屋", "ゲーム", "寿司", "案内所", "バー", "酒", "湯"]
+
+
+def tall_sign(x: float, top: float, word: str, color: str, plate: str, is_night: bool, n: int) -> str:
+    """A vertical neon sign, one character under the next."""
+    size = 10 if not word.isascii() else 8
+    height = len(word) * (size + 1) + 6
+    glyphs = "".join(
+        f'<text x="{x + 6.5:.1f}" y="{top + 4 + (k + 1) * (size + 1) - 1.5:.1f}" text-anchor="middle" font-family="{JP}" font-size="{size}" font-weight="700" fill="{plate}">{escape(ch)}</text>'
+        for k, ch in enumerate(word)
+    )
+    glow = f'<rect x="{x}" y="{top}" width="13" height="{height}" rx="2" fill="{color}" filter="url(#neon)" opacity="0.6"/>' if is_night else ""
+    return f'{glow}<g class="st st{n % 3}" style="animation-duration:{5 + n % 4}s"><rect x="{x}" y="{top}" width="13" height="{height}" rx="2" fill="{color}"/>{glyphs}</g>'
+
+
+def near_row(is_night: bool, snow: str = "", neon: list[str] | None = None, plate: str = "#0b0918") -> tuple[str, str]:
+    """The closest buildings, as (the shapes to cut out of the picture, their lit windows and signs).
     Given a colour in `snow`, each roof gets a cap of it, drawn over the cut-out."""
     low, high, narrow, wide = NEAR_ROW
     cut, lights = [], []
+    signs = []
     for i, (x, top, span) in enumerate(roofline(7, low, high, narrow, wide)):
+        room = int((HEIGHT - top - 12) // 11)
+        if neon and span > 20 and room >= 2 and scatter(7, i, 12) < 85:
+            fits = [w for w in TALL_SIGNS if len(w) <= room]
+            word = fits[i % len(fits)]
+            signs.append(tall_sign(x + 4 + scatter(i, 4) % max(1, int(span) - 20), top + 6, word, neon[i % len(neon)], plate, is_night, i))
         cut.append(f'<rect x="{x:.0f}" y="{top:.0f}" width="{span + 0.6:.1f}" height="{HEIGHT - top + 1:.0f}"/>')
         if snow:
             lights.append(f'<rect x="{x + 0.5:.0f}" y="{top - 2:.0f}" width="{span - 0.4:.1f}" height="3.5" rx="1.6" fill="{snow}" fill-opacity="0.92"/>')
@@ -339,7 +369,7 @@ def near_row(is_night: bool, snow: str = "") -> tuple[str, str]:
                     blink = f' class="st st{(row + col) % 3}"' if scatter(i, col, row, 5) < 26 else ""
                     color = WINDOW_COLORS[scatter(i, row, col, 2) % len(WINDOW_COLORS)]
                     lights.append(f'<rect{blink} x="{x + 5 + col * 8:.0f}" y="{top + 7 + row * 9:.0f}" width="3.6" height="4.6" rx="0.8" fill="{color}"/>')
-    return "".join(cut), "".join(lights)
+    return "".join(cut), "".join(lights) + "".join(signs)
 
 
 # --------------------------------------------------------------------- sky
@@ -381,9 +411,10 @@ def sky(theme_name: str, today: date, joined: str) -> str:
     festive = is_christmas(today)
     falling, falling_css = weather(theme, today, is_night)
     party, party_css = fireworks(theme) if is_celebration(today, joined) else ("", "")
-    rows = "".join(drifting_row(theme, i, spec, festive) for i, spec in enumerate(DRIFTING_ROWS))
+    neon = NEON[theme_name]
+    rows = "".join(drifting_row(theme, i, spec, festive, neon) for i, spec in enumerate(DRIFTING_ROWS))
     pan_css = " ".join(f".pan{i} {{ animation-duration: {spec[5]}s; }}" for i, spec in enumerate(DRIFTING_ROWS))
-    cutout, city_lights = near_row(is_night, SNOW[theme_name][0] if festive else "")
+    cutout, city_lights = near_row(is_night, SNOW[theme_name][0] if festive else "", neon, theme["plate"])
     # The plane starts with its nose off the left edge and leaves once the banner's tail has cleared the right.
     flight_end = round(WIDTH + BANNER_GAP + banner_length(XMAS_BANNER_TEXT if festive else BANNER_TEXT) + 40)
     lead = FLIGHT_LEAD + (40 if festive else 0)   # the reindeer run further ahead than the plane's nose
@@ -405,6 +436,7 @@ def sky(theme_name: str, today: date, joined: str) -> str:
     </mask>
     <filter id="blur" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="28"/></filter>
     <filter id="bloom" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="neon" x="-150%" y="-40%" width="400%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
     <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{theme["glow"]}" stop-opacity="0.62"/><stop offset="1" stop-color="{theme["glow"]}" stop-opacity="0"/></radialGradient>
   </defs>
   <style>
