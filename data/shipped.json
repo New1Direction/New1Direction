@@ -1,27 +1,27 @@
 [
   {
+    "date": "2026-12-17",
+    "repo": "metalpuffer",
+    "subject": "docs(readme): link the PufferLib 5.0 benchmark report"
+  },
+  {
+    "date": "2026-12-17",
+    "repo": "Recodeing",
+    "subject": "ci: the release workflow starts the clean-install check (#150)"
+  },
+  {
+    "date": "2026-12-17",
+    "repo": "RepoLens",
+    "subject": "Show repo.ing builder fees waiting on GitHub repo pages (3.3.0) (#41)"
+  },
+  {
+    "date": "2026-12-16",
+    "repo": "korg",
+    "subject": "Merge feat/fold-korgchat"
+  },
+  {
     "date": "2026-12-12",
     "repo": "OntologyEX",
     "subject": "Merge pull request #87 from New1Direction/codex/ontology-review"
-  },
-  {
-    "date": "2026-12-07",
-    "repo": "ohiyo",
-    "subject": "chore(server): satisfy Clippy 1.100 useless-borrows-in-formatting lint"
-  },
-  {
-    "date": "2026-11-28",
-    "repo": "korg",
-    "subject": "Merge pull request #34 from New1Direction/resource/single-append"
-  },
-  {
-    "date": "2026-11-27",
-    "repo": "webmcp-anything",
-    "subject": "feat: check visible form values in browser journeys (#100)"
-  },
-  {
-    "date": "2026-11-05",
-    "repo": "repo.ing",
-    "subject": "Revert \"Add authenticated durable Operator launch bundles\""
   }
 ]
