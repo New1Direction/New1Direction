@@ -372,6 +372,30 @@ def near_row(is_night: bool, snow: str = "", neon: list[str] | None = None, plat
     return "".join(cut), "".join(lights) + "".join(signs)
 
 
+SCREEN_TEXT = "repo.ing ★ metalpuffer ★ Recodeing ★ 乾杯 ★ "
+SCREEN_RUN = 290   # width of one pass of the words; the scroll loops after exactly this
+
+
+def big_screen(is_night: bool) -> tuple[str, str]:
+    """A big video screen on the widest near building, scrolling the main projects. Returns (defs, drawing)."""
+    low, high, narrow, wide = NEAR_ROW
+    x, top, span = max((b for b in roofline(7, low, high, narrow, wide) if 300 < b[0] < 900 and HEIGHT - b[1] > 40), key=lambda b: b[2])
+    sx, sy, sw, sh = x + 4, top + 6, max(40, span - 8), 20
+    run = "".join(
+        f'<text x="{k * SCREEN_RUN}" y="{sy + 14.5}" textLength="{SCREEN_RUN - 6}" lengthAdjust="spacingAndGlyphs" font-family="{JP}" font-size="13" font-weight="800" fill="#ffffff">{escape(SCREEN_TEXT.strip())}</text>'
+        for k in range(4)
+    )
+    glow = f'<rect x="{sx - 2}" y="{sy - 2}" width="{sw + 4}" height="{sh + 4}" fill="#4ff3ff" filter="url(#neon)" opacity="0.5"/>' if is_night else ""
+    defs = f'<clipPath id="scr"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}"/></clipPath>'
+    drawing = (
+        f'{glow}<rect x="{sx - 1.5}" y="{sy - 1.5}" width="{sw + 3}" height="{sh + 3}" rx="1.5" fill="#2a2a3a"/>'
+        f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="#0b2a5c"/>'
+        f'<g clip-path="url(#scr)"><g class="scroll" style="--x:{sx}px">{run}</g></g>'
+        f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="url(#scanlines)"/>'
+    )
+    return defs, drawing
+
+
 # --------------------------------------------------------------------- sky
 def sky(theme_name: str, today: date, joined: str) -> str:
     theme = THEMES[theme_name]
@@ -415,6 +439,7 @@ def sky(theme_name: str, today: date, joined: str) -> str:
     rows = "".join(drifting_row(theme, i, spec, festive, neon) for i, spec in enumerate(DRIFTING_ROWS))
     pan_css = " ".join(f".pan{i} {{ animation-duration: {spec[5]}s; }}" for i, spec in enumerate(DRIFTING_ROWS))
     cutout, city_lights = near_row(is_night, SNOW[theme_name][0] if festive else "", neon, theme["plate"])
+    screen_defs, screen = big_screen(is_night)
     # The plane starts with its nose off the left edge and leaves once the banner's tail has cleared the right.
     flight_end = round(WIDTH + BANNER_GAP + banner_length(XMAS_BANNER_TEXT if festive else BANNER_TEXT) + 40)
     lead = FLIGHT_LEAD + (40 if festive else 0)   # the reindeer run further ahead than the plane's nose
@@ -436,6 +461,8 @@ def sky(theme_name: str, today: date, joined: str) -> str:
     </mask>
     <filter id="blur" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="28"/></filter>
     <filter id="bloom" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    {screen_defs}
+    <pattern id="scanlines" width="4" height="2" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000000" fill-opacity="0.25"/></pattern>
     <filter id="neon" x="-150%" y="-40%" width="400%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
     <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{theme["glow"]}" stop-opacity="0.62"/><stop offset="1" stop-color="{theme["glow"]}" stop-opacity="0"/></radialGradient>
   </defs>
@@ -451,6 +478,8 @@ def sky(theme_name: str, today: date, joined: str) -> str:
     @keyframes gallop {{ from {{ transform: rotate(-18deg); }} to {{ transform: rotate(18deg); }} }}
     .pan {{ animation: pan linear infinite; }} {pan_css}
     .glowpulse {{ animation: glowpulse 7s ease-in-out infinite; }}
+    .scroll {{ animation: scroll 14s linear infinite; }}
+    @keyframes scroll {{ from {{ transform: translateX(var(--x)); }} to {{ transform: translateX(calc(var(--x) - {SCREEN_RUN}px)); }} }}
     @keyframes appear {{ from {{ opacity: 0; transform: translateY(-10px); }} to {{ opacity: 1; transform: none; }} }}
     @keyframes cross {{ from {{ transform: translate(-{lead}px, {PLANE_LANE_Y}px); }} to {{ transform: translate({flight_end}px, {PLANE_LANE_Y - 3}px); }} }}
     @keyframes shipbob {{ 0%, 100% {{ transform: translateY(0); }} 50% {{ transform: translateY(3px); }} }}
@@ -494,4 +523,5 @@ def sky(theme_name: str, today: date, joined: str) -> str:
     <text x="{TEXT_LEFT}" y="{headline_bottom + 83}" font-family="{SANS}" font-size="25" font-weight="500" fill="{theme["ink"]}" fill-opacity="0.92">{escape(TAGLINE[1])}</text>
   </g>
   {city_lights}
+  {screen}
 </svg>"""

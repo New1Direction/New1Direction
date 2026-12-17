@@ -75,10 +75,45 @@ def shop_sign(theme_name: str, theme: dict, left: float, right: float, row: int,
         if is_night else ""
     )
     flicker = f' class="sign" style="animation-delay:-{index * 1.3:.1f}s"' if index % 2 == 0 else ""
+    bulbs = "".join(
+        f'<circle class="tw tw{k % 3}" cx="{left + 2.5 + k * (width - 3) / 13:.1f}" cy="{yy:.1f}" r="0.75" fill="#fff6d0"/>'
+        for k in range(14) for yy in (y + 1.4, y + CELL + 0.6)
+    ) if filled else ""
     return (
         f'{glow}<g{flicker}><rect x="{left + 1}" y="{y}" width="{width}" height="{CELL + 2}" rx="1.6" fill="{plate}" stroke="{color}" stroke-width="1.2"/>'
-        f'<text {text} fill="{ink}">{escape(word)}</text></g>'
+        f'<text {text} fill="{ink}">{escape(word)}</text>{bulbs}</g>'
     )
+
+
+def storefront(theme_name: str, theme: dict, left: float, right: float, hue: str, index: int, is_night: bool) -> str:
+    """The ground floor is a shop: an awning, a lit front and a door. Three kinds take turns:
+    a konbini, a ramen shop behind a red curtain with lanterns, and a bar."""
+    top = GROUND_Y - PITCH - 1
+    width = right - left
+    kind = index % 3
+    warm = "#ffe2b0" if is_night else "#fff1d6"
+    glass = {0: "#eefaff" if is_night else "#ffffff", 1: warm, 2: "#ffb36b" if is_night else "#ffd7ad"}[kind]
+    stripes = [hue, "#ffffff"] if kind != 1 else ["#c8202e", "#ffffff"]
+    n = max(4, int(width // 7))
+    awning = "".join(
+        f'<path d="M{left + k * width / n:.1f} {top} h{width / n:.1f} v4 q{-width / n / 2:.1f} 2 {-width / n:.1f} 0 Z" fill="{stripes[k % 2]}"/>'
+        for k in range(n)
+    )
+    front = f'<rect x="{left + 2}" y="{top + 5}" width="{width - 4}" height="{GROUND_Y - top - 5}" fill="{glass}"/>'
+    door = f'<rect x="{left + width / 2 - 4:.1f}" y="{top + 6}" width="8" height="{GROUND_Y - top - 6}" fill="{theme["side"]}" fill-opacity="0.55"/>'
+    extra = ""
+    if kind == 0:
+        extra = "".join(f'<rect x="{left + 4 + k * 5}" y="{top + 8}" width="3" height="2" fill="{["#ff8a3d", "#5fb4ff", "#6bd17f"][k % 3]}"/>' for k in range(int((width - 10) // 5)) if abs(left + 4 + k * 5 - (left + width / 2)) > 6)
+    elif kind == 1:
+        extra = (
+            f'<rect x="{left + 3}" y="{top + 5}" width="{width - 6}" height="5" fill="#1d2a5c"/>'
+            + "".join(f'<rect x="{left + 3 + k * (width - 6) / 4:.1f}" y="{top + 5}" width="0.8" height="5" fill="{glass}"/>' for k in range(1, 4))
+            + "".join(f'<ellipse class="tw tw{k}" cx="{x:.1f}" cy="{top + 9}" rx="2.4" ry="3" fill="#ff3d3d"/>' for k, x in enumerate((left + 3, right - 3)))
+        )
+    else:
+        extra = f'<circle class="tw" cx="{left + 6}" cy="{top + 9}" r="1.5" fill="#ff4fa3"/><circle class="tw tw1" cx="{right - 6}" cy="{top + 9}" r="1.5" fill="#4ff3ff"/>'
+    spill = f'<ellipse cx="{(left + right) / 2:.1f}" cy="{GROUND_Y}" rx="{width / 2:.1f}" ry="5" fill="{glass}" filter="url(#b)" opacity="0.6"/>' if is_night else ""
+    return f'{spill}{front}{door}{extra}{awning}'
 
 
 def can_billboard(theme_name: str, theme: dict, left: float, right: float, roof_y: float, is_night: bool) -> str:
@@ -320,7 +355,7 @@ def tower(theme_name: str, index: int, config: dict, stats: dict, guest_windows:
     signs_at = sign_rows(rows, base_rows, is_flagship, index)
     # Floors behind a shop sign have no windows, so a visitor's window never lands under one.
     slots = [(row, col) for first, end, c0, c1 in sections for row in range(first, end) for col in range(c0, c1 + 1)
-             if not (row in signs_at and row < base_rows)]
+             if row != 0 and not (row in signs_at and row < base_rows)]
     order = slots[:]
     random.Random(f"windows-{name}").shuffle(order)
     hue_count, warm_count = round(len(slots) * HUE_SHARE), round(len(slots) * WARM_SHARE)
@@ -425,6 +460,7 @@ def tower(theme_name: str, index: int, config: dict, stats: dict, guest_windows:
   {bloom}
   {''.join(cells)}
   {signs}
+  {storefront(theme_name, theme, *block_edges(sections[0])[:2], hue, index, is_night)}
   {light_bloom}{lights}
   {blade_sign(theme, name, hue, is_night, index, (columns - COLUMNS) * PITCH)}
   <rect x="0" y="{GROUND_Y}" width="{width}" height="2" fill="{theme["ground"]}"/>

@@ -65,10 +65,11 @@ def taxi_lamp(length: int) -> str:
 
 # ------------------------------------------------------------ the square
 SKIN = "#f2c6a0"
+SUITS = ["#2b3a67", "#3a3a46", "#4b5563"]
 PEOPLE_SCALE = 1.5
 
 
-def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: str = "#2a2a3a", y: float = FLOOR, can: bool = False) -> str:
+def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: str = "#2a2a3a", y: float = FLOOR, can: bool = False, tie: bool = False) -> str:
     """One person in the square, feet at (x, y). About 24 pixels tall before PEOPLE_SCALE.
 
     Poses: stand, cheer (can in the air, swaying), sit (on a kerb), lie (asleep on the pavement), walk.
@@ -105,12 +106,17 @@ def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: 
     arm = (
         f'<path d="M3.5 -15 L7 -22" stroke="{SKIN}" stroke-width="2" stroke-linecap="round"/>{chuhai_can(7.4, -21, 9, 15)}'
         if pose == "cheer" else
+        f'<path d="M3.5 -15 L8 -25" stroke="{SKIN}" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="-31" width="4" height="6.5" rx="1" fill="#2a2a3a"/>'
+        f'<circle class="flash" cx="8.5" cy="-29" r="5" fill="#ffffff"/>'
+        if pose == "selfie" else
         f'<path d="M3.6 -15 L5 -9" stroke="{coat}" stroke-width="2" stroke-linecap="round"/>' + (chuhai_can(6, -6, 8) if can else "")
     )
     body = (
         f'{legs_drawn}<rect x="-4" y="-18" width="8" height="11" rx="2.4" fill="{coat}"/>'
         f'<path d="M-3.6 -15 L-5 -9" stroke="{coat}" stroke-width="2" stroke-linecap="round"/>{arm}'
         f'<circle cx="0" cy="-21.6" r="3.6" fill="{SKIN}"/><path d="M-3.6 -22 a3.6 3.6 0 0 1 7.2 0 v-1 h-7.2 Z" fill="{hair}"/>'
+        + (f'<rect x="-4" y="-24.2" width="8" height="1.8" fill="#c8202e"/><path d="M3.6 -23.4 l4 3 l-1 1.2 Z" fill="#c8202e"/>' if tie else "")
+        + (f'<rect x="-1" y="-17" width="2" height="7" fill="#c8202e"/>' if coat in SUITS and not tie else "")
     )
     sway = f' class="sway" style="animation-delay:-{n * 0.7:.1f}s"' if pose == "cheer" else ""
     return f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})"><g{sway}>{body}</g></g>'
@@ -147,16 +153,16 @@ def can_statue(theme_name: str, theme: dict, festive: bool, is_night: bool) -> s
     cx = 585
     plinth_top = FLOOR - 16
     neon = NEON[theme_name]
-    spot = f'<ellipse cx="{cx}" cy="{plinth_top - 30}" rx="40" ry="46" fill="#fff3c4" filter="url(#glow)" opacity="0.18"/>' if is_night else ""
+    spot = f'<ellipse cx="{cx}" cy="{plinth_top - 24}" rx="36" ry="38" fill="#fff3c4" filter="url(#glow)" opacity="0.18"/>' if is_night else ""
     plinth = (
         f'<rect x="{cx - 26}" y="{plinth_top}" width="52" height="18" rx="2" fill="{theme["soft"]}"/>'
         f'<rect x="{cx - 26}" y="{plinth_top}" width="52" height="3" fill="#ffffff" fill-opacity="0.25"/>'
         f'<text x="{cx}" y="{plinth_top + 13}" text-anchor="middle" font-family="{JP}" font-size="10" font-weight="800" fill="{theme["plate"]}">9% 記念碑</text>'
     )
-    can = chuhai_can(cx, plinth_top, 62, 0, "")
+    can = chuhai_can(cx, plinth_top, 50, 0, "")
     hat = (
-        f'<path d="M{cx - 15} {plinth_top - 60} L{cx + 16} {plinth_top - 60} L{cx - 4} {plinth_top - 80} Z" fill="{XMAS_RED}"/>'
-        f'<rect x="{cx - 16}" y="{plinth_top - 63}" width="33" height="5" rx="2.5" fill="#ffffff"/><circle cx="{cx - 4}" cy="{plinth_top - 80}" r="3" fill="#ffffff"/>'
+        f'<path d="M{cx - 12} {plinth_top - 49} L{cx + 13} {plinth_top - 49} Q{cx + 9} {plinth_top - 63} {cx + 21} {plinth_top - 66} Q{cx - 2} {plinth_top - 70} {cx - 12} {plinth_top - 49} Z" fill="{XMAS_RED}"/>'
+        f'<rect x="{cx - 13}" y="{plinth_top - 51}" width="27" height="4.5" rx="2.2" fill="#ffffff"/><circle cx="{cx + 21}" cy="{plinth_top - 66}" r="2.8" fill="#ffffff"/>'
         if festive else ""
     )
     ring = "".join(
@@ -210,7 +216,130 @@ def station(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
         f'<rect x="{left + 20}" y="{roof + 40}" width="230" height="6" fill="#80c241"/>'
         f'<text x="{left + 34}" y="{roof + 34}" font-family="{JP}" font-size="18" font-weight="800" fill="#1d1a24">高田馬場</text>'
         f'<text x="{left + 244}" y="{roof + 34}" text-anchor="end" font-family="{MONO}" font-size="11" font-weight="700" fill="#4a4a55">Takadanobaba</text>'
-        f'<circle cx="{right - 32}" cy="{roof + 30}" r="0" fill="none"/>{wreath}{snow}'
+        f'{wreath}{snow}'
+        f'<circle cx="{left + 290}" cy="{roof + 70}" r="9" fill="#fbfbf7" stroke="{theme["side"]}" stroke-width="1.5"/>'
+        f'<path d="M{left + 290} {roof + 70} v-6 M{left + 290} {roof + 70} h4" stroke="#1d1a24" stroke-width="1.2" stroke-linecap="round"/>'
+        + "".join(f'<rect x="{x}" y="{roof + 62}" width="16" height="22" fill="{["#ff8fb3", "#7ad7f0", "#ffd84a"][k % 3]}"/><rect x="{x + 3}" y="{roof + 66}" width="10" height="6" fill="#ffffff" fill-opacity="0.6"/>'
+                  for k, x in enumerate((892, 914, 936)))
+        + f'<rect x="{left + 268}" y="{roof + 86}" width="30" height="{FLOOR - roof - 86}" fill="#5a6070"/>'
+        + "".join(f'<rect x="{left + 271 + k * 9}" y="{roof + 90}" width="6" height="5" fill="#9fe3f5"/>' for k in range(3))
+        + f'<text x="{left + 283}" y="{roof + 104}" text-anchor="middle" font-family="{JP}" font-size="6" font-weight="700" fill="#ffffff">きっぷ</text>'
+    )
+
+
+BACK_LINE = FLOOR - 40   # where the shops along the back of the square meet the pavement
+
+
+def back_shops(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
+    """The row of shops along the back of the square, between the gate and the vending machines."""
+    neon = NEON[theme_name]
+    top = ROAD_HEIGHT + 14
+    wall = theme["body"]
+    warm = "#ffe2b0" if is_night else "#fff1d6"
+    parts = [f'<rect x="338" y="{top}" width="452" height="{BACK_LINE - top}" fill="{wall}"/>',
+             f'<rect x="338" y="{top - 3}" width="452" height="3" fill="{theme["roof"]}"/>']
+    # Ramen shop: red curtain, two lanterns, steam.
+    x0, x1 = 344, 446
+    parts.append(
+        f'<rect x="{x0}" y="{top + 20}" width="{x1 - x0}" height="{BACK_LINE - top - 20}" fill="{warm}"/>'
+        f'<rect x="{x0}" y="{top + 20}" width="{x1 - x0}" height="15" fill="#b3161f"/>'
+        + "".join(f'<rect x="{x0 + k * (x1 - x0) / 4:.1f}" y="{top + 20}" width="1.2" height="15" fill="{warm}"/>' for k in range(1, 4))
+        + "".join(f'<text x="{x0 + (k + 0.5) * (x1 - x0) / 4:.1f}" y="{top + 32}" text-anchor="middle" font-family="{JP}" font-size="11" font-weight="800" fill="#ffffff">{ch}</text>' for k, ch in enumerate("らーめん"))
+        + f'<rect x="{x0 + 4}" y="{top + 2}" width="{x1 - x0 - 8}" height="14" rx="1" fill="{theme["plate"]}" stroke="{neon[1]}"/>'
+        f'<text x="{(x0 + x1) / 2}" y="{top + 13}" text-anchor="middle" font-family="{JP}" font-size="10" font-weight="800" fill="{neon[1]}">深夜二時まで</text>'
+        + "".join(
+            f'<g class="bulb b{k}"><rect x="{x - 0.8}" y="{top + 18}" width="1.6" height="3" fill="#2a2a2a"/>'
+            f'<ellipse cx="{x}" cy="{top + 27}" rx="5.5" ry="7" fill="#ff3d3d"/><rect x="{x - 4}" y="{top + 21}" width="8" height="1.5" fill="#2a2a2a"/>'
+            f'<rect x="{x - 4}" y="{top + 32.5}" width="8" height="1.5" fill="#2a2a2a"/></g>'
+            for k, x in enumerate((x0 - 1, x1 + 1))
+        )
+        + "".join(f'<path class="steam" style="animation-delay:-{k * 0.8:.1f}s" d="M{x0 + 30 + k * 18} {top + 44} q-3 -5 0 -9 q3 -4 0 -8" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.4" stroke-linecap="round"/>' for k in range(3))
+        + f'<rect x="{x0 + 18}" y="{top + 46}" width="{x1 - x0 - 36}" height="3" fill="{theme["side"]}"/>'
+        + "".join(f'<circle cx="{x0 + 26 + k * 16}" cy="{top + 42}" r="4" fill="{theme["side"]}"/><rect x="{x0 + 22 + k * 16}" y="{top + 45}" width="8" height="8" rx="2" fill="{theme["side"]}"/>' for k in range(4))
+    )
+    # Konbini: bright glass, a stripe, shelves.
+    x0, x1 = 452, 552
+    shelves = "".join(
+        f'<rect x="{x0 + 6 + c * 7}" y="{top + 24 + r * 8}" width="5" height="4" fill="{["#ff8a3d", "#5fb4ff", "#6bd17f", "#ffd84a", "#ff6f91"][(r + c) % 5]}"/>'
+        for r in range(3) for c in range(13)
+    )
+    spill = f'<rect x="{x0 - 10}" y="{BACK_LINE - 6}" width="{x1 - x0 + 20}" height="22" fill="#eefaff" filter="url(#glow)" opacity="0.35"/>' if is_night else ""
+    parts.append(
+        f'{spill}<rect x="{x0}" y="{top + 2}" width="{x1 - x0}" height="{BACK_LINE - top - 2}" fill="#f4fbff"/>'
+        f'<rect x="{x0}" y="{top + 2}" width="{x1 - x0}" height="5" fill="#2f9a5a"/><rect x="{x0}" y="{top + 7}" width="{x1 - x0}" height="4" fill="#3d6fd1"/>'
+        f'<rect x="{x0}" y="{top + 11}" width="{x1 - x0}" height="3" fill="#ff8a3d"/>'
+        f'<text x="{x1 - 6}" y="{top + 21}" text-anchor="end" font-family="{MONO}" font-size="8" font-weight="700" fill="#2f9a5a">OPEN 24H</text>'
+        f'{shelves}<rect x="{(x0 + x1) / 2 - 9}" y="{BACK_LINE - 18}" width="18" height="18" fill="#cfe8f5"/><rect x="{(x0 + x1) / 2 - 0.5}" y="{BACK_LINE - 18}" width="1" height="18" fill="#9bb7c6"/>'
+    )
+    # Pachinko parlour behind the statue: chasing bulbs and a big sign.
+    x0, x1 = 558, 652
+    chase = "".join(
+        f'<circle class="bulb b{k % 3}" cx="{x0 + 3 + k * (x1 - x0 - 6) / 23:.1f}" cy="{yy}" r="1.5" fill="{["#ffe14d", "#ff4fa3", "#4ff3ff"][k % 3]}"/>'
+        for k in range(24) for yy in (top + 3, top + 28)
+    )
+    glow = f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="32" fill="#ff4fa3" filter="url(#glow)" opacity="0.45"/>' if is_night else ""
+    parts.append(
+        f'{glow}<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{BACK_LINE - top}" fill="#3b0f3f"/>'
+        f'<rect x="{x0 + 3}" y="{top + 6}" width="{x1 - x0 - 6}" height="19" fill="#ff2a8a"/>'
+        f'<text class="flick" x="{(x0 + x1) / 2}" y="{top + 21}" text-anchor="middle" font-family="{JP}" font-size="14" font-weight="900" fill="#fff36b">パチンコ</text>{chase}'
+        f'<rect x="{x0 + 10}" y="{top + 34}" width="{x1 - x0 - 20}" height="{BACK_LINE - top - 34}" fill="#ffcf6b"/>'
+        f'<text x="{(x0 + x1) / 2}" y="{top + 44}" text-anchor="middle" font-family="{JP}" font-size="8" font-weight="800" fill="#b3161f">新台入替</text>'
+    )
+    # Karaoke box: a tall sign and windows with people singing in them.
+    x0, x1 = 658, 786
+    rooms = "".join(
+        f'<rect x="{x0 + 8 + c * 30}" y="{top + 22 + r * 18}" width="24" height="12" fill="{neon[(r + c) % len(neon)]}" fill-opacity="{0.85 if is_night else 0.6}"/>'
+        f'<g class="sing" style="animation-delay:-{(r + c) * 0.4:.1f}s"><circle cx="{x0 + 16 + c * 30}" cy="{top + 28 + r * 18}" r="2.6" fill="{theme["side"]}"/>'
+        f'<rect x="{x0 + 13.5 + c * 30}" y="{top + 30.5 + r * 18}" width="5" height="4" fill="{theme["side"]}"/></g>'
+        for r in range(2) for c in range(4)
+    )
+    parts.append(
+        f'<rect x="{x0}" y="{top + 2}" width="{x1 - x0}" height="16" rx="2" fill="{theme["plate"]}" stroke="{neon[0]}" stroke-width="1.4"/>'
+        f'<text class="flick" style="animation-delay:-2s" x="{(x0 + x1) / 2}" y="{top + 14.5}" text-anchor="middle" font-family="{JP}" font-size="12" font-weight="900" letter-spacing="3" fill="{neon[0]}">カラオケ 24時</text>'
+        f'{rooms}<rect x="{x0 + 50}" y="{BACK_LINE - 14}" width="28" height="14" fill="{warm}"/>'
+    )
+    # A string of red lanterns across the top, and snow on the roofs at Christmas.
+    lanterns = "".join(
+        f'<ellipse class="bulb b{k % 3}" cx="{350 + k * 22}" cy="{top - 7 + 3 * __import__("math").sin(k / 20 * 3.14159):.1f}" rx="4" ry="5" fill="#ff3d3d"/>'
+        for k in range(21)
+    )
+    wire = f'<path d="M338 {top - 11} Q564 {top - 3} 790 {top - 11}" fill="none" stroke="{theme["side"]}" stroke-width="1"/>'
+    lantern_glow = f'<g filter="url(#glow)" opacity="0.6">{lanterns}</g>' if is_night else ""
+    snow = f'<rect x="336" y="{top - 5}" width="456" height="4" rx="2" fill="{SNOW[theme_name][0]}"/>' if festive else ""
+    pavement = f'<rect x="0" y="{BACK_LINE}" width="{WIDTH}" height="5" fill="{theme["soft"]}" fill-opacity="0.35"/>'
+    return "".join(parts) + snow + wire + lantern_glow + lanterns + pavement
+
+
+def street_lamp(x: float, theme: dict, is_night: bool) -> str:
+    top = ROAD_HEIGHT + 22
+    glow = f'<ellipse cx="{x}" cy="{FLOOR}" rx="26" ry="8" fill="#fff3c4" filter="url(#glow)" opacity="0.5"/><circle cx="{x + 6}" cy="{top + 3}" r="9" fill="#fff3c4" filter="url(#glow)" opacity="0.7"/>' if is_night else ""
+    return (
+        f'{glow}<rect x="{x - 1.5}" y="{top}" width="3" height="{FLOOR - top}" fill="{theme["side"]}"/>'
+        f'<path d="M{x} {top + 1} q4 -4 9 -1" fill="none" stroke="{theme["side"]}" stroke-width="2.4"/>'
+        f'<rect x="{x + 4}" y="{top + 2}" width="9" height="4" rx="1.5" fill="#fff3c4"/>'
+    )
+
+
+def crow(x: float) -> str:
+    """A crow helping itself to a dropped can."""
+    return (
+        f'<g transform="translate({x} {FLOOR})"><g class="peck">'
+        f'<ellipse cx="0" cy="-6" rx="7" ry="4.5" fill="#15131c"/><circle cx="6" cy="-10" r="3.2" fill="#15131c"/>'
+        f'<path d="M9 -10.5 l4.5 1.6 l-4.5 1 Z" fill="#3a3a46"/><circle cx="6.8" cy="-10.8" r="0.7" fill="#ffffff"/>'
+        f'<path d="M-6 -7 l-6 -2 l1 4 Z" fill="#15131c"/><path d="M-1 -2 v2 M2 -2 v2" stroke="#3a3a46" stroke-width="1"/></g>'
+        f'{chuhai_can(16, 1, 10, 90)}</g>'
+    )
+
+
+def cat(x: float) -> str:
+    """A cat asleep by the station, ignoring all of it."""
+    return (
+        f'<g transform="translate({x} {FLOOR})">'
+        f'<ellipse cx="0" cy="-4" rx="9" ry="5" fill="#e0a25a"/><circle cx="7" cy="-7" r="4" fill="#e0a25a"/>'
+        f'<path d="M4.5 -10 l1 -3.5 l2 2.4 Z M8 -10.5 l1.5 -3.2 l1.4 2.8 Z" fill="#e0a25a"/>'
+        f'<path d="M6 -7 h2.2 M8.8 -7 h1.4" stroke="#5a3a24" stroke-width="0.7"/>'
+        f'<path d="M-9 -3 q-5 1 -3 -5" fill="none" stroke="#e0a25a" stroke-width="2.4" stroke-linecap="round"/>'
+        f'<path d="M-4 -7 h4 M-3 -4 h4" stroke="#c07f3a" stroke-width="0.8"/></g>'
     )
 
 
@@ -220,7 +349,7 @@ def square(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
     tiles = "".join(f'<rect x="{x}" y="{top}" width="1" height="{SQUARE_HEIGHT}" fill="{theme["cell_b"]}"/>' for x in range(0, WIDTH, 24))
     tiles += "".join(f'<rect x="0" y="{y}" width="{WIDTH}" height="1" fill="{theme["cell_b"]}"/>' for y in range(top + 20, STREET_HEIGHT, 22))
     students = ["#e26d5a", "#4f9d69", "#3d6fd1", "#d9a23a", "#8a5cd1", "#2b2b38"]
-    suits = ["#2b3a67", "#3a3a46", "#4b5563"]
+    suits = SUITS
     crowd = (
         person(395, students[0], "lie", 0, can=True)
         + person(470, students[1], "sit", 1, can=True, y=FLOOR - 2)
@@ -231,6 +360,12 @@ def square(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
         + person(752, students[5], "lie", 6, can=True)
         + person(190, suits[1], "stand", 7, can=True)
         + person(240, students[0], "cheer", 8, hair="#6b3b1f")
+        + person(140, suits[0], "cheer", 9, tie=True)
+        + person(330, students[3], "selfie", 10, hair="#c9853f")
+        + person(350, students[4], "stand", 11, hair="#e8e2d0")
+        + person(1096, suits[2], "stand", 12)
+        + person(1010, suits[1], "stand", 13)
+        + person(1052, students[1], "stand", 14, can=True)
     )
     litter = "".join(chuhai_can(x, FLOOR + 2, 11, tilt) for x, tilt in [(360, 90), (430, -90), (505, 80), (612, 90), (700, 100), (778, -80), (870, 90), (282, 90)])
     rolling = f'<g class="roll"><g class="spin">{chuhai_can(0, FLOOR + 1, 11, 90)}</g></g>'
@@ -249,11 +384,13 @@ def square(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
     ) if festive else ""
     return (
         f'<rect y="{top}" width="{WIDTH}" height="{SQUARE_HEIGHT}" fill="{ground}"/>{tiles}'
+        f'{back_shops(theme_name, theme, festive, is_night)}'
         f'{kabukicho_gate(theme_name, is_night, festive)}'
         f'{station(theme_name, theme, festive, is_night)}'
         f'{vending_machines(theme_name, theme, festive, is_night)}'
+        f'{street_lamp(449, theme, is_night)}{street_lamp(784, theme, is_night)}'
         f'{can_statue(theme_name, theme, festive, is_night)}'
-        f'{litter}{crowd}{bubble}{rolling}{walkers}{snow_edge}'
+        f'{litter}{crow(872)}{cat(1150)}{crowd}{bubble}{rolling}{walkers}{snow_edge}'
     )
 
 
@@ -317,6 +454,16 @@ def street(theme_name: str) -> str:
     @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
     .pop {{ animation: pop 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 30% 100%; }}
     @keyframes pop {{ 0%, 55%, 100% {{ opacity: 0; transform: scale(.6); }} 62%, 92% {{ opacity: 1; transform: scale(1); }} }}
+    .steam {{ animation: steam 2.4s ease-out infinite; }}
+    @keyframes steam {{ 0% {{ opacity: 0; transform: translateY(4px); }} 30% {{ opacity: .8; }} 100% {{ opacity: 0; transform: translateY(-8px); }} }}
+    .flash {{ opacity: 0; animation: flash 4s steps(1) infinite; }}
+    @keyframes flash {{ 0%, 92%, 100% {{ opacity: 0; }} 93%, 95% {{ opacity: .95; }} }}
+    .flick {{ animation: flick 5s steps(1) infinite; }}
+    @keyframes flick {{ 0%, 100% {{ opacity: 1; }} 71% {{ opacity: .3; }} 73% {{ opacity: 1; }} 75% {{ opacity: .5; }} 77% {{ opacity: 1; }} }}
+    .sing {{ animation: sing .9s ease-in-out infinite alternate; }}
+    @keyframes sing {{ from {{ transform: translateY(0); }} to {{ transform: translateY(-1.6px); }} }}
+    .peck {{ animation: peck 1.6s steps(1) infinite; transform-box: fill-box; transform-origin: 30% 100%; }}
+    @keyframes peck {{ 0%, 60%, 100% {{ transform: rotate(0); }} 65%, 80% {{ transform: rotate(18deg); }} }}
     .walk {{ animation: walk linear infinite; }}
     @keyframes walk {{ from {{ transform: translateX(-30px); }} to {{ transform: translateX({WIDTH + 30}px); }} }}
     .step {{ animation: step .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }}
