@@ -3,8 +3,9 @@
 feed of real commits from data/shipped.json.
 
 Under the road is the square in front of Takadanobaba station, with the
-Kabukicho Ichibangai gate at one end: students drinking 9% lemon chuhai round
-a giant can, one asleep on the pavement, vending machines and the station.
+Kabukicho Ichibangai gate at one end: students and salarymen drinking 9% lemon
+chuhai, smoking at the ashtray, one throwing up his ramen, one asleep on the
+pavement, vending machines and the station.
 
 Run from the repo root:  python3 scripts/build_street.py
 """
@@ -72,7 +73,8 @@ PEOPLE_SCALE = 1.5
 def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: str = "#2a2a3a", y: float = FLOOR, can: bool = False, tie: bool = False) -> str:
     """One person in the square, feet at (x, y). About 24 pixels tall before PEOPLE_SCALE.
 
-    Poses: stand, cheer (can in the air, swaying), sit (on a kerb), lie (asleep on the pavement), walk.
+    Poses: stand, cheer (can in the air, swaying), sit (on a kerb), lie (asleep on the pavement), walk,
+    smoke (cigarette, puffs of smoke), puke (bent double, noodles coming out).
     """
     if pose == "lie":
         body = (
@@ -86,6 +88,22 @@ def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: 
             f'<g class="zz" style="animation-delay:-{n * 0.9 + 1.2:.1f}s"><text x="-13" y="-12" font-family="ui-monospace, monospace" font-size="6" font-weight="700" fill="#8f9cff">z</text></g>'
         )
         return f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">{body}{zz}</g>'
+    if pose == "puke":
+        noodle = "#f2cf5b"
+        body = (
+            f'<rect x="-4" y="-8" width="3" height="8" rx="1" fill="{legs}"/><rect x="0" y="-8" width="3" height="8" rx="1" fill="{legs}"/>'
+            f'<g transform="rotate(68 0 -8)"><rect x="-4" y="-19" width="8" height="11" rx="2.4" fill="{coat}"/></g>'
+            f'<path d="M5 -11 L3 -5" stroke="{SKIN}" stroke-width="2" stroke-linecap="round"/>'
+            f'<circle cx="11.5" cy="-9.5" r="3.6" fill="{SKIN}"/><path d="M8.4 -12 a3.6 3.6 0 0 1 6.6 0.6 l-1 1 h-5.6 Z" fill="{hair}"/>'
+            + (f'<rect x="-1" y="-17" width="2" height="7" fill="#c8202e" transform="rotate(68 0 -8)"/>' if coat in SUITS else "")
+            + f'<ellipse cx="17" cy="0" rx="6" ry="1.6" fill="{noodle}" fill-opacity="0.85"/>'
+            + "".join(
+                f'<path class="hurl" style="animation-delay:-{k * 0.2:.1f}s" d="M{13.5 + k} -8 q{2 + k} 2 {1 + k} 4 q-1 2 {1 + k} {3.6 - k * 0.3:.1f}" fill="none" stroke="{noodle}" stroke-width="1.1" stroke-linecap="round"/>'
+                for k in range(3)
+            )
+            + f'<circle cx="14" cy="-1.2" r="0.9" fill="#e8743b"/><circle cx="19.5" cy="-0.6" r="0.8" fill="#6bbf59"/>'
+        )
+        return f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">{body}</g>'
     if pose == "sit":
         return (
             f'<g transform="translate({x} {y}) scale({PEOPLE_SCALE})">'
@@ -109,6 +127,10 @@ def person(x: float, coat: str, pose: str, n: int, hair: str = "#1d1a24", legs: 
         f'<path d="M3.5 -15 L8 -25" stroke="{SKIN}" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="-31" width="4" height="6.5" rx="1" fill="#2a2a3a"/>'
         f'<circle class="flash" cx="8.5" cy="-29" r="5" fill="#ffffff"/>'
         if pose == "selfie" else
+        f'<path d="M3.5 -15 L6.5 -18.5 L2.4 -20.6" fill="none" stroke="{SKIN}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<rect x="1.6" y="-21.2" width="5" height="1.1" fill="#f4efe6"/><circle class="flick" cx="6.8" cy="-20.65" r="0.9" fill="#ff7a2f"/>'
+        + "".join(f'<circle class="puff" style="animation-delay:-{n * 0.4 + k * 1.1:.1f}s" cx="7.5" cy="-23" r="{1.6 + k * 0.3:.1f}" fill="#d8d8e0"/>' for k in range(3))
+        if pose == "smoke" else
         f'<path d="M3.6 -15 L5 -9" stroke="{coat}" stroke-width="2" stroke-linecap="round"/>' + (chuhai_can(6, -6, 8) if can else "")
     )
     body = (
@@ -148,28 +170,24 @@ def kabukicho_gate(theme_name: str, is_night: bool, festive: bool) -> str:
     return f'<g>{posts}{arch}{glow}{board}{bulbs}{cap}</g>'
 
 
-def can_statue(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
-    """A giant can on a plinth in the middle of the square, where everyone meets."""
+def smoking_spot(theme: dict, is_night: bool) -> str:
+    """The square's smoking spot: a standing ashtray and its little sign."""
     cx = 585
-    plinth_top = FLOOR - 16
-    neon = NEON[theme_name]
-    spot = f'<ellipse cx="{cx}" cy="{plinth_top - 24}" rx="36" ry="38" fill="#fff3c4" filter="url(#glow)" opacity="0.18"/>' if is_night else ""
-    plinth = (
-        f'<rect x="{cx - 26}" y="{plinth_top}" width="52" height="18" rx="2" fill="{theme["soft"]}"/>'
-        f'<rect x="{cx - 26}" y="{plinth_top}" width="52" height="3" fill="#ffffff" fill-opacity="0.25"/>'
-        f'<text x="{cx}" y="{plinth_top + 13}" text-anchor="middle" font-family="{JP}" font-size="10" font-weight="800" fill="{theme["plate"]}">9% 記念碑</text>'
+    post = "#6d6f7a"
+    ashtray = (
+        f'<rect x="{cx - 4}" y="{FLOOR - 22}" width="8" height="22" rx="1.5" fill="{post}"/>'
+        f'<ellipse cx="{cx}" cy="{FLOOR - 22}" rx="7" ry="2.4" fill="#8d909b"/>'
+        f'<ellipse cx="{cx}" cy="{FLOOR - 22.6}" rx="5" ry="1.4" fill="#2a2a3a"/>'
+        f'<rect x="{cx - 2}" y="{FLOOR - 25}" width="4" height="0.9" fill="#f4efe6" transform="rotate(-20 {cx} {FLOOR - 25})"/>'
+        f'<rect x="{cx - 6}" y="{FLOOR - 1}" width="12" height="2" rx="1" fill="{post}"/>'
     )
-    can = chuhai_can(cx, plinth_top, 50, 0, "")
-    hat = (
-        f'<path d="M{cx - 12} {plinth_top - 49} L{cx + 13} {plinth_top - 49} Q{cx + 9} {plinth_top - 63} {cx + 21} {plinth_top - 66} Q{cx - 2} {plinth_top - 70} {cx - 12} {plinth_top - 49} Z" fill="{XMAS_RED}"/>'
-        f'<rect x="{cx - 13}" y="{plinth_top - 51}" width="27" height="4.5" rx="2.2" fill="#ffffff"/><circle cx="{cx + 21}" cy="{plinth_top - 66}" r="2.8" fill="#ffffff"/>'
-        if festive else ""
+    sign = (
+        f'<rect x="{cx + 14}" y="{FLOOR - 52}" width="2.4" height="52" fill="{post}"/>'
+        f'<rect x="{cx + 2}" y="{FLOOR - 64}" width="27" height="14" rx="1.5" fill="#1f7a4d"/>'
+        f'<text x="{cx + 15.5}" y="{FLOOR - 53.5}" text-anchor="middle" font-family="{JP}" font-size="8.5" font-weight="800" fill="#ffffff">喫煙所</text>'
     )
-    ring = "".join(
-        f'<circle class="bulb b{k % 3}" cx="{cx - 30 + k * 6}" cy="{plinth_top + 18.5}" r="1.3" fill="{XMAS_BULBS[k % 4] if festive else neon[k % len(neon)]}"/>'
-        for k in range(11)
-    )
-    return f'{spot}{plinth}{can}{hat}{ring}'
+    haze = f'<ellipse cx="{cx}" cy="{FLOOR - 40}" rx="42" ry="14" fill="#c9c9d6" opacity="{0.10 if is_night else 0.18}" filter="url(#glow)"/>'
+    return f'{haze}{ashtray}{sign}'
 
 
 def vending_machines(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
@@ -271,7 +289,7 @@ def back_shops(theme_name: str, theme: dict, festive: bool, is_night: bool) -> s
         f'<text x="{x1 - 6}" y="{top + 21}" text-anchor="end" font-family="{MONO}" font-size="8" font-weight="700" fill="#2f9a5a">OPEN 24H</text>'
         f'{shelves}<rect x="{(x0 + x1) / 2 - 9}" y="{BACK_LINE - 18}" width="18" height="18" fill="#cfe8f5"/><rect x="{(x0 + x1) / 2 - 0.5}" y="{BACK_LINE - 18}" width="1" height="18" fill="#9bb7c6"/>'
     )
-    # Pachinko parlour behind the statue: chasing bulbs and a big sign.
+    # Pachinko parlour behind the smoking spot: chasing bulbs and a big sign.
     x0, x1 = 558, 652
     chase = "".join(
         f'<circle class="bulb b{k % 3}" cx="{x0 + 3 + k * (x1 - x0 - 6) / 23:.1f}" cy="{yy}" r="1.5" fill="{["#ffe14d", "#ff4fa3", "#4ff3ff"][k % 3]}"/>'
@@ -353,26 +371,27 @@ def square(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
     crowd = (
         person(395, students[0], "lie", 0, can=True)
         + person(470, students[1], "sit", 1, can=True, y=FLOOR - 2)
-        + person(520, students[2], "cheer", 2)
-        + person(642, students[3], "cheer", 3, hair="#c9853f")
-        + person(668, suits[0], "stand", 4, can=True)
-        + person(720, students[4], "sit", 5, can=True, y=FLOOR - 2)
-        + person(752, students[5], "lie", 6, can=True)
+        + person(556, suits[1], "smoke", 2)
+        + person(616, students[3], "smoke", 3, hair="#c9853f")
+        + person(640, suits[2], "smoke", 15, tie=True)
+        + person(672, suits[0], "stand", 4, can=True)
+        + person(694, students[4], "puke", 5, hair="#6b3b1f")
+        + person(780, students[5], "lie", 6, can=True)
         + person(190, suits[1], "stand", 7, can=True)
         + person(240, students[0], "cheer", 8, hair="#6b3b1f")
         + person(140, suits[0], "cheer", 9, tie=True)
         + person(330, students[3], "selfie", 10, hair="#c9853f")
-        + person(350, students[4], "stand", 11, hair="#e8e2d0")
+        + person(350, students[4], "smoke", 11, hair="#e8e2d0")
         + person(1096, suits[2], "stand", 12)
-        + person(1010, suits[1], "stand", 13)
+        + person(1010, suits[1], "smoke", 13)
         + person(1052, students[1], "stand", 14, can=True)
     )
-    litter = "".join(chuhai_can(x, FLOOR + 2, 11, tilt) for x, tilt in [(360, 90), (430, -90), (505, 80), (612, 90), (700, 100), (778, -80), (870, 90), (282, 90)])
+    litter = "".join(chuhai_can(x, FLOOR + 2, 11, tilt) for x, tilt in [(360, 90), (430, -90), (505, 80), (612, 90), (728, 100), (808, -80), (870, 90), (282, 90)])
     rolling = f'<g class="roll"><g class="spin">{chuhai_can(0, FLOOR + 1, 11, 90)}</g></g>'
     bubble = (
-        f'<g class="pop"><rect x="498" y="{FLOOR - 66}" width="54" height="15" rx="7" fill="#ffffff"/>'
-        f'<path d="M514 {FLOOR - 52} l-3 6 l8 -6 Z" fill="#ffffff"/>'
-        f'<text x="525" y="{FLOOR - 55}" text-anchor="middle" font-family="{JP}" font-size="9" font-weight="800" fill="#1d1a24">かんぱーい</text></g>'
+        f'<g class="pop"><rect x="218" y="{FLOOR - 66}" width="54" height="15" rx="7" fill="#ffffff"/>'
+        f'<path d="M234 {FLOOR - 52} l-3 6 l8 -6 Z" fill="#ffffff"/>'
+        f'<text x="245" y="{FLOOR - 55}" text-anchor="middle" font-family="{JP}" font-size="9" font-weight="800" fill="#1d1a24">かんぱーい</text></g>'
     )
     walkers = "".join(
         f'<g class="walk" style="animation-duration:{secs}s;animation-delay:-{delay}s">{person(0, coat, "walk", i, y=FLOOR + 5)}</g>'
@@ -389,7 +408,7 @@ def square(theme_name: str, theme: dict, festive: bool, is_night: bool) -> str:
         f'{station(theme_name, theme, festive, is_night)}'
         f'{vending_machines(theme_name, theme, festive, is_night)}'
         f'{street_lamp(449, theme, is_night)}{street_lamp(784, theme, is_night)}'
-        f'{can_statue(theme_name, theme, festive, is_night)}'
+        f'{smoking_spot(theme, is_night)}'
         f'{litter}{crow(872)}{cat(1150)}{crowd}{bubble}{rolling}{walkers}{snow_edge}'
     )
 
@@ -427,7 +446,7 @@ def street(theme_name: str) -> str:
         for x in range(0, WIDTH + 12, 17) for y in (0, ROAD_HEIGHT)
     ) if festive else ""
     spoken = ("Kabukicho at night. Taxis run past the lit Kabukicho Ichibangai gate and the square in front of "
-              "Takadanobaba station, where students drink 9% lemon chuhai round a giant can and one sleeps on the pavement.")
+              "Takadanobaba station, where people drink 9% lemon chuhai, smoke at the ashtray, throw up noodles and sleep on the pavement.")
     return f"""
 <svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{STREET_HEIGHT}" viewBox="0 0 {WIDTH} {STREET_HEIGHT}" role="img" aria-label="{spoken}">
   <title>Kabukicho and the station square</title>
@@ -455,6 +474,10 @@ def street(theme_name: str) -> str:
     .pop {{ animation: pop 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 30% 100%; }}
     @keyframes pop {{ 0%, 55%, 100% {{ opacity: 0; transform: scale(.6); }} 62%, 92% {{ opacity: 1; transform: scale(1); }} }}
     .steam {{ animation: steam 2.4s ease-out infinite; }}
+    .puff {{ animation: puff 3.3s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; opacity: .5; }}
+    @keyframes puff {{ 0% {{ opacity: 0; transform: translate(0, 0) scale(.5); }} 15% {{ opacity: .75; }} 100% {{ opacity: 0; transform: translate(5px, -16px) scale(1.8); }} }}
+    .hurl {{ stroke-dasharray: 2.4 1.6; animation: hurl .5s linear infinite; }}
+    @keyframes hurl {{ to {{ stroke-dashoffset: -4; }} }}
     @keyframes steam {{ 0% {{ opacity: 0; transform: translateY(4px); }} 30% {{ opacity: .8; }} 100% {{ opacity: 0; transform: translateY(-8px); }} }}
     .flash {{ opacity: 0; animation: flash 4s steps(1) infinite; }}
     @keyframes flash {{ 0%, 92%, 100% {{ opacity: 0; }} 93%, 95% {{ opacity: .95; }} }}
