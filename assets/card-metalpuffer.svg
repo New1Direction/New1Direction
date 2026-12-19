@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="176" viewBox="0 0 600 176" role="img" aria-label="metalpuffer: Reinforcement learning on Apple silicon. Native Metal, zero dependencies, 60M+ steps a second on an M4. Objective-C++. 7 stars.">
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="176" viewBox="0 0 600 176" role="img" aria-label="metalpuffer: Reinforcement learning on Apple silicon. Native Metal, zero dependencies, 60M+ steps a second on an M4. Objective-C++. 8 stars.">
   <title>metalpuffer</title>
   <style>
     .steps { animation: steps .6s linear infinite; }
@@ -12,7 +12,7 @@
   <text x="28" y="48" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="21" font-weight="700" fill="#f6f1e7">metalpuffer</text>
   <circle cx="428" cy="28" r="5" fill="#6866fb"/>
   <text x="438" y="33" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a9a4c2">Objective-C++</text>
-  <text x="572" y="33" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#f6f1e7" fill-opacity="0.85">★ 7</text>
+  <text x="572" y="33" text-anchor="end" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#f6f1e7" fill-opacity="0.85">★ 8</text>
   <text x="28" y="84" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">Reinforcement learning on Apple silicon.</text>
 <text x="28" y="107" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">Native Metal, zero dependencies, 60M+ steps</text>
 <text x="28" y="130" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">a second on an M4.</text>

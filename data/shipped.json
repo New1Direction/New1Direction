@@ -1,13 +1,18 @@
 [
   {
-    "date": "2026-12-18",
-    "repo": "Recodeing",
-    "subject": "feat: on refusal, another model answers (and Claude plan refusals are s\u2026"
+    "date": "2026-12-19",
+    "repo": "OntologyEX",
+    "subject": "feat: cold-start flow tracing, verified Rust/Rattle PreToolUse guardrai\u2026"
   },
   {
-    "date": "2026-12-17",
+    "date": "2026-12-19",
+    "repo": "Recodeing",
+    "subject": "feat(studio): Cloud Orb fleet, multiplayer rooms, full-stack app studio\u2026"
+  },
+  {
+    "date": "2026-12-18",
     "repo": "metalpuffer",
-    "subject": "docs(readme): link the PufferLib 5.0 benchmark report"
+    "subject": "docs(readme): link the completed cross-platform Breakout report on main"
   },
   {
     "date": "2026-12-17",
@@ -18,10 +23,5 @@
     "date": "2026-12-16",
     "repo": "korg",
     "subject": "Merge feat/fold-korgchat"
-  },
-  {
-    "date": "2026-12-12",
-    "repo": "OntologyEX",
-    "subject": "Merge pull request #87 from New1Direction/codex/ontology-review"
   }
 ]
