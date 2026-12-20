@@ -1,18 +1,18 @@
 [
   {
+    "date": "2026-12-20",
+    "repo": "Recodeing",
+    "subject": "feat(harness): v1.20.0 first-launch Trial Gateway auto-connect, native\u2026"
+  },
+  {
     "date": "2026-12-19",
     "repo": "OntologyEX",
     "subject": "feat: cold-start flow tracing, verified Rust/Rattle PreToolUse guardrai\u2026"
   },
   {
     "date": "2026-12-19",
-    "repo": "Recodeing",
-    "subject": "feat(studio): Cloud Orb fleet, multiplayer rooms, full-stack app studio\u2026"
-  },
-  {
-    "date": "2026-12-18",
     "repo": "metalpuffer",
-    "subject": "docs(readme): link the completed cross-platform Breakout report on main"
+    "subject": "perf(m4): fused single-dispatch Muon+AdamW, 3-slot zero-copy JIT rollou\u2026"
   },
   {
     "date": "2026-12-17",
