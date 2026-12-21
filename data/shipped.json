@@ -1,18 +1,18 @@
 [
   {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
+    "repo": "metalpuffer",
+    "subject": "Record 192 FlashPPO control runs and 48 schedule-matched Duel replays"
+  },
+  {
+    "date": "2026-12-21",
     "repo": "Recodeing",
-    "subject": "feat(harness): v1.20.0 first-launch Trial Gateway auto-connect, native\u2026"
+    "subject": "chore: Homebrew formula checksums for v1.26.0 (#203)"
   },
   {
     "date": "2026-12-19",
     "repo": "OntologyEX",
     "subject": "feat: cold-start flow tracing, verified Rust/Rattle PreToolUse guardrai\u2026"
-  },
-  {
-    "date": "2026-12-19",
-    "repo": "metalpuffer",
-    "subject": "perf(m4): fused single-dispatch Muon+AdamW, 3-slot zero-copy JIT rollou\u2026"
   },
   {
     "date": "2026-12-17",
