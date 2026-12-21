@@ -215,6 +215,112 @@ def art_sandbox() -> tuple[str, str]:
     return art, css
 
 
+def art_pin() -> tuple[str, str]:
+    """tack: a log sheet pinned in place, lines added and never rewritten."""
+    lines = "".join(
+        f'<rect class="logline" style="animation-delay:{i * 0.6:.1f}s" x="38" y="{46 + i * 13}" width="{w}" height="6" rx="3" fill="{MIST}"/>'
+        for i, w in enumerate([70, 48, 60])
+    )
+    art = (
+        f'<rect x="26" y="26" width="94" height="66" rx="8" fill="none" stroke="{CREAM}" stroke-width="2"/>'
+        f'{lines}'
+        f'<g class="pin"><line x1="73" y1="20" x2="73" y2="36" stroke="{CORAL}" stroke-width="3" stroke-linecap="round"/>'
+        f'<circle cx="73" cy="16" r="9" fill="{CORAL}"/><circle cx="70" cy="13" r="2.5" fill="{CREAM}" fill-opacity="0.7"/></g>'
+    )
+    css = """
+    .logline { animation: logline 4.2s ease-out infinite; }
+    .pin { animation: pin 4.2s cubic-bezier(.3, 1.6, .5, 1) infinite; }
+    @keyframes logline { 0% { opacity: 0; } 12%, 88% { opacity: .6; } 100% { opacity: 0; } }
+    @keyframes pin { 0% { transform: translateY(-12px); } 10%, 100% { transform: none; } }"""
+    return art, css
+
+
+def art_folder() -> tuple[str, str]:
+    """dogu: tools kept as files in a folder, picked one at a time."""
+    rows = "".join(
+        f'<rect x="24" y="{45 + i * 15}" width="8" height="8" rx="2" fill="{SPARK}"/>'
+        f'<rect x="38" y="{46 + i * 15}" width="{w}" height="6" rx="3" fill="{MIST}" fill-opacity="0.6"/>'
+        for i, w in enumerate([64, 46, 72])
+    )
+    art = (
+        f'<path d="M12 30 a6 6 0 0 1 6 -6 h30 l9 9 h71 a6 6 0 0 1 6 6 v45 a6 6 0 0 1 -6 6 h-110 a6 6 0 0 1 -6 -6 z" fill="none" stroke="{CREAM}" stroke-width="2" stroke-linejoin="round"/>'
+        f'<rect class="pick" x="18" y="41" width="110" height="16" rx="5" fill="{CORAL}" fill-opacity="0.2" stroke="{CORAL}" stroke-width="1.5"/>'
+        f'{rows}'
+    )
+    css = """
+    .pick { animation: pick 3.6s steps(1) infinite; }
+    @keyframes pick { 0% { transform: translateY(0); } 33% { transform: translateY(15px); } 66% { transform: translateY(30px); } }"""
+    return art, css
+
+
+def art_voice() -> tuple[str, str]:
+    """kotoba: a voice held down on one side, words coming out the other."""
+    bars = "".join(
+        f'<rect class="bar" style="animation-delay:{i * 0.13:.2f}s" x="{8 + i * 11}" y="{50 - h // 2}" width="6" height="{h}" rx="3" fill="{CORAL}"/>'
+        for i, h in enumerate([22, 46, 30, 58, 26])
+    )
+    words = "".join(
+        f'<rect class="word" style="animation-delay:{0.4 + i * 0.5:.1f}s" x="78" y="{28 + i * 16}" width="{w}" height="8" rx="4" fill="{CREAM if i == 0 else MIST}"/>'
+        for i, w in enumerate([60, 44, 54])
+    )
+    art = bars + f'<path d="M64 50 h6" stroke="{MIST}" stroke-width="2" stroke-linecap="round"/>' + words
+    css = """
+    .bar { transform-box: fill-box; transform-origin: center; animation: bar .9s ease-in-out infinite alternate; }
+    .word { transform-box: fill-box; transform-origin: left center; animation: word 3.6s ease-out infinite; }
+    @keyframes bar { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+    @keyframes word { 0% { transform: scaleX(0); } 18%, 88% { transform: scaleX(1); } 100% { transform: scaleX(0); } }"""
+    return art, css
+
+
+def art_wrap() -> tuple[str, str]:
+    """pretexter: lines of text measured and wrapped again as the column narrows."""
+    lines = "".join(
+        f'<rect class="wrap" x="10" y="{14 + i * 16}" width="112" height="8" rx="4" fill="{CREAM if i == 0 else MIST}" fill-opacity="{1 if i == 0 else 0.6}"/>'
+        for i in range(3)
+    )
+    art = (
+        lines
+        + f'<rect class="wrap spill" x="10" y="62" width="40" height="8" rx="4" fill="{MIST}" fill-opacity="0.6"/>'
+        f'<rect class="extra" x="10" y="78" width="30" height="8" rx="4" fill="{MIST}" fill-opacity="0.6"/>'
+        f'<g class="rule"><line x1="128" y1="6" x2="128" y2="94" stroke="{CORAL}" stroke-width="2" stroke-dasharray="4 4"/>'
+        f'<path d="M122 6 h12 M122 94 h12" stroke="{CORAL}" stroke-width="2" stroke-linecap="round"/></g>'
+    )
+    css = """
+    .wrap { transform-box: fill-box; transform-origin: left center; animation: narrow 5s ease-in-out infinite alternate; }
+    .spill { animation-name: spill; }
+    .extra { animation: extra 5s ease-in-out infinite alternate; }
+    .rule { animation: rule 5s ease-in-out infinite alternate; }
+    @keyframes narrow { from { transform: scaleX(1); } to { transform: scaleX(.62); } }
+    @keyframes spill { from { transform: scaleX(1); } to { transform: scaleX(1.65); } }
+    @keyframes extra { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes rule { from { transform: translateX(0); } to { transform: translateX(-44px); } }"""
+    return art, css
+
+
+def art_blur() -> tuple[str, str]:
+    """redact: a screen recording where the secret turns into pixels."""
+    pixels = "".join(
+        f'<rect class="px" style="animation-delay:{i * 0.07:.2f}s" x="{18 + i * 12}" y="43" width="11" height="12" fill="{[CORAL, CREAM, MIST][i % 3]}"/>'
+        for i in range(7)
+    )
+    art = (
+        f'<rect x="6" y="14" width="134" height="72" rx="9" fill="none" stroke="{CREAM}" stroke-width="2"/>'
+        f'<circle class="rec" cx="126" cy="27" r="4.5" fill="{CORAL}"/>'
+        f'<rect x="18" y="26" width="64" height="7" rx="3.5" fill="{MIST}" fill-opacity="0.45"/>'
+        f'<rect x="18" y="66" width="92" height="7" rx="3.5" fill="{MIST}" fill-opacity="0.45"/>'
+        f'<rect class="plain" x="18" y="44" width="83" height="10" rx="3" fill="{SPARK}"/>'
+        f'{pixels}'
+    )
+    css = """
+    .plain { animation: plain 4.5s ease-in-out infinite; }
+    .px { animation: px 4.5s ease-in-out infinite; }
+    .rec { animation: rec 1.4s steps(1) infinite; }
+    @keyframes plain { 0%, 22% { opacity: 1; } 34%, 90% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes px { 0%, 22% { opacity: 0; } 34%, 90% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes rec { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }"""
+    return art, css
+
+
 CARDS = [
     ("metalpuffer", "Objective-C++", "Reinforcement learning on Apple silicon. Native Metal, zero dependencies, 60M+ steps a second on an M4.", art_chip),
     ("Recodeing", "Rust", "A coding agent you can leave running: sandboxed, can't push, stops at the spend limit you set.", art_sandbox),
@@ -226,6 +332,11 @@ CARDS = [
     ("webmcp-anything", "TypeScript", "Turn any URL into tools an AI agent can call. One endpoint, no per-site build.", art_plug),
     ("RepoLens", "JavaScript", "A Chrome extension with a straight answer on whether a repo is ready to use.", art_lens),
     ("okto", "Python", "A self-healing local proxy for AI agent traffic: inspect, repair and replay.", art_stream),
+    ("tack", "TypeScript", "A terminal coding agent that runs tools in an OS sandbox and keeps a log you can verify.", art_pin),
+    ("dogu", "Rust", "Code mode for your MCP tools: a quarter of the cost, half the time.", art_folder),
+    ("kotoba", "Rust", "An offline hold-to-talk dictation keyboard for Android, with the speech engine written in Rust.", art_voice),
+    ("pretexter", "TypeScript", "Text layout without the DOM, and the toolkit that makes AI agents experts at it.", art_wrap),
+    ("redact", "Rust", "Blur secrets in screen recordings. OCR finds API keys, wallets and emails, then pixelates them.", art_blur),
 ]
 
 

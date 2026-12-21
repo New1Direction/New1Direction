@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="176" viewBox="0 0 600 176" role="img" aria-label="tack: A terminal coding agent that runs tools in an OS sandbox and keeps a log you can verify. TypeScript.">
+  <title>tack</title>
+  <style>
+    .logline { animation: logline 4.2s ease-out infinite; }
+    .pin { animation: pin 4.2s cubic-bezier(.3, 1.6, .5, 1) infinite; }
+    @keyframes logline { 0% { opacity: 0; } 12%, 88% { opacity: .6; } 100% { opacity: 0; } }
+    @keyframes pin { 0% { transform: translateY(-12px); } 10%, 100% { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect x="0.5" y="0.5" width="599" height="175" rx="16.5" fill="#110f20" stroke="#2b2545"/>
+  <rect x="416" y="44" width="166" height="112" rx="12" fill="#0b0a17"/>
+  <text x="28" y="48" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="21" font-weight="700" fill="#f6f1e7">tack</text>
+  <circle cx="452" cy="28" r="5" fill="#5b9bd5"/>
+  <text x="462" y="33" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a9a4c2">TypeScript</text>
+  
+  <text x="28" y="84" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">A terminal coding agent that runs tools in</text>
+<text x="28" y="107" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">an OS sandbox and keeps a log you can</text>
+<text x="28" y="130" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">verify.</text>
+  <g transform="translate(426 50)"><rect x="26" y="26" width="94" height="66" rx="8" fill="none" stroke="#f6f1e7" stroke-width="2"/><rect class="logline" style="animation-delay:0.0s" x="38" y="46" width="70" height="6" rx="3" fill="#a9a4c2"/><rect class="logline" style="animation-delay:0.6s" x="38" y="59" width="48" height="6" rx="3" fill="#a9a4c2"/><rect class="logline" style="animation-delay:1.2s" x="38" y="72" width="60" height="6" rx="3" fill="#a9a4c2"/><g class="pin"><line x1="73" y1="20" x2="73" y2="36" stroke="#ff7a59" stroke-width="3" stroke-linecap="round"/><circle cx="73" cy="16" r="9" fill="#ff7a59"/><circle cx="70" cy="13" r="2.5" fill="#f6f1e7" fill-opacity="0.7"/></g></g>
+</svg>

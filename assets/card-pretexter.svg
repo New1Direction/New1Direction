@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="176" viewBox="0 0 600 176" role="img" aria-label="pretexter: Text layout without the DOM, and the toolkit that makes AI agents experts at it. TypeScript.">
+  <title>pretexter</title>
+  <style>
+    .wrap { transform-box: fill-box; transform-origin: left center; animation: narrow 5s ease-in-out infinite alternate; }
+    .spill { animation-name: spill; }
+    .extra { animation: extra 5s ease-in-out infinite alternate; }
+    .rule { animation: rule 5s ease-in-out infinite alternate; }
+    @keyframes narrow { from { transform: scaleX(1); } to { transform: scaleX(.62); } }
+    @keyframes spill { from { transform: scaleX(1); } to { transform: scaleX(1.65); } }
+    @keyframes extra { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes rule { from { transform: translateX(0); } to { transform: translateX(-44px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect x="0.5" y="0.5" width="599" height="175" rx="16.5" fill="#110f20" stroke="#2b2545"/>
+  <rect x="416" y="44" width="166" height="112" rx="12" fill="#0b0a17"/>
+  <text x="28" y="48" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="21" font-weight="700" fill="#f6f1e7">pretexter</text>
+  <circle cx="452" cy="28" r="5" fill="#5b9bd5"/>
+  <text x="462" y="33" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a9a4c2">TypeScript</text>
+  
+  <text x="28" y="84" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">Text layout without the DOM, and the</text>
+<text x="28" y="107" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">toolkit that makes AI agents experts at it.</text>
+  <g transform="translate(426 50)"><rect class="wrap" x="10" y="14" width="112" height="8" rx="4" fill="#f6f1e7" fill-opacity="1"/><rect class="wrap" x="10" y="30" width="112" height="8" rx="4" fill="#a9a4c2" fill-opacity="0.6"/><rect class="wrap" x="10" y="46" width="112" height="8" rx="4" fill="#a9a4c2" fill-opacity="0.6"/><rect class="wrap spill" x="10" y="62" width="40" height="8" rx="4" fill="#a9a4c2" fill-opacity="0.6"/><rect class="extra" x="10" y="78" width="30" height="8" rx="4" fill="#a9a4c2" fill-opacity="0.6"/><g class="rule"><line x1="128" y1="6" x2="128" y2="94" stroke="#ff7a59" stroke-width="2" stroke-dasharray="4 4"/><path d="M122 6 h12 M122 94 h12" stroke="#ff7a59" stroke-width="2" stroke-linecap="round"/></g></g>
+</svg>

@@ -59,6 +59,8 @@ Tools for AI agents you can check, rewind and trust with secrets.
   <a href="https://github.com/New1Direction/korgex"><img src="assets/card-korgex.svg" width="49.5%" alt="korgex: a coding agent for any model that keeps a checkable record of every change. Python."></a>
   <a href="https://github.com/New1Direction/ningen-shikkaku"><img src="assets/card-ningen-shikkaku.svg" width="49.5%" alt="ningen-shikkaku: secrets for AI agents that live in locked memory and vanish when your session ends. Rust."></a>
   <a href="https://github.com/New1Direction/thumper"><img src="assets/card-thumper.svg" width="49.5%" alt="thumper: the fast local runner under korgex, with warm sandboxes and self-repair. Rust."></a>
+  <a href="https://github.com/New1Direction/tack"><img src="assets/card-tack.svg" width="49.5%" alt="tack: a terminal coding agent that runs tools in an OS sandbox and keeps a log you can verify. TypeScript."></a>
+  <a href="https://github.com/New1Direction/dogu"><img src="assets/card-dogu.svg" width="49.5%" alt="dogu: code mode for your MCP tools, a quarter of the cost and half the time. Rust."></a>
 </p>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-more-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/heading-more-light.svg"><img src="assets/heading-more-dark.svg" width="100%" alt="More things I made"></picture>
@@ -68,6 +70,9 @@ Tools for AI agents you can check, rewind and trust with secrets.
   <a href="https://github.com/New1Direction/webmcp-anything"><img src="assets/card-webmcp-anything.svg" width="49.5%" alt="webmcp-anything: turn any URL into tools an AI agent can call. TypeScript."></a>
   <a href="https://github.com/New1Direction/RepoLens"><img src="assets/card-repolens.svg" width="49.5%" alt="RepoLens: a Chrome extension with a straight answer on whether a repo is ready to use. JavaScript."></a>
   <a href="https://github.com/New1Direction/okto"><img src="assets/card-okto.svg" width="49.5%" alt="okto: a self-healing local proxy for AI agent traffic. Python."></a>
+  <a href="https://github.com/New1Direction/kotoba"><img src="assets/card-kotoba.svg" width="49.5%" alt="kotoba: an offline hold-to-talk dictation keyboard for Android, with the speech engine written in Rust. Rust."></a>
+  <a href="https://github.com/New1Direction/pretexter"><img src="assets/card-pretexter.svg" width="49.5%" alt="pretexter: text layout without the DOM, and the toolkit that makes AI agents experts at it. TypeScript."></a>
+  <a href="https://github.com/New1Direction/redact"><img src="assets/card-redact.svg" width="49.5%" alt="redact: blur secrets in screen recordings. OCR finds API keys, wallets and emails, then pixelates them. Rust."></a>
 </p>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/year-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/year-light.svg"><img src="assets/year-dark.svg" width="100%" alt="The work so far, seen from above: every day drawn as a building, taller on busier days."></picture>

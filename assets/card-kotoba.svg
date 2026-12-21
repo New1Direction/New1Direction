@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="176" viewBox="0 0 600 176" role="img" aria-label="kotoba: An offline hold-to-talk dictation keyboard for Android, with the speech engine written in Rust. Rust.">
+  <title>kotoba</title>
+  <style>
+    .bar { transform-box: fill-box; transform-origin: center; animation: bar .9s ease-in-out infinite alternate; }
+    .word { transform-box: fill-box; transform-origin: left center; animation: word 3.6s ease-out infinite; }
+    @keyframes bar { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+    @keyframes word { 0% { transform: scaleX(0); } 18%, 88% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect x="0.5" y="0.5" width="599" height="175" rx="16.5" fill="#110f20" stroke="#2b2545"/>
+  <rect x="416" y="44" width="166" height="112" rx="12" fill="#0b0a17"/>
+  <text x="28" y="48" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="21" font-weight="700" fill="#f6f1e7">kotoba</text>
+  <circle cx="452" cy="28" r="5" fill="#dea584"/>
+  <text x="462" y="33" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a9a4c2">Rust</text>
+  
+  <text x="28" y="84" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">An offline hold-to-talk dictation keyboard</text>
+<text x="28" y="107" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">for Android, with the speech engine written</text>
+<text x="28" y="130" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#a9a4c2">in Rust.</text>
+  <g transform="translate(426 50)"><rect class="bar" style="animation-delay:0.00s" x="8" y="39" width="6" height="22" rx="3" fill="#ff7a59"/><rect class="bar" style="animation-delay:0.13s" x="19" y="27" width="6" height="46" rx="3" fill="#ff7a59"/><rect class="bar" style="animation-delay:0.26s" x="30" y="35" width="6" height="30" rx="3" fill="#ff7a59"/><rect class="bar" style="animation-delay:0.39s" x="41" y="21" width="6" height="58" rx="3" fill="#ff7a59"/><rect class="bar" style="animation-delay:0.52s" x="52" y="37" width="6" height="26" rx="3" fill="#ff7a59"/><path d="M64 50 h6" stroke="#a9a4c2" stroke-width="2" stroke-linecap="round"/><rect class="word" style="animation-delay:0.4s" x="78" y="28" width="60" height="8" rx="4" fill="#f6f1e7"/><rect class="word" style="animation-delay:0.9s" x="78" y="44" width="44" height="8" rx="4" fill="#a9a4c2"/><rect class="word" style="animation-delay:1.4s" x="78" y="60" width="54" height="8" rx="4" fill="#a9a4c2"/></g>
+</svg>
