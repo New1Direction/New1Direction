@@ -72,7 +72,6 @@ Tools for AI agents you can check, rewind and trust with secrets.
   <a href="https://github.com/New1Direction/okto"><img src="assets/card-okto.svg" width="49.5%" alt="okto: a self-healing local proxy for AI agent traffic. Python."></a>
   <a href="https://github.com/New1Direction/kotoba"><img src="assets/card-kotoba.svg" width="49.5%" alt="kotoba: an offline hold-to-talk dictation keyboard for Android, with the speech engine written in Rust. Rust."></a>
   <a href="https://github.com/New1Direction/pretexter"><img src="assets/card-pretexter.svg" width="49.5%" alt="pretexter: text layout without the DOM, and the toolkit that makes AI agents experts at it. TypeScript."></a>
-  <a href="https://github.com/New1Direction/redact"><img src="assets/card-redact.svg" width="49.5%" alt="redact: blur secrets in screen recordings. OCR finds API keys, wallets and emails, then pixelates them. Rust."></a>
 </p>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/year-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/year-light.svg"><img src="assets/year-dark.svg" width="100%" alt="The work so far, seen from above: every day drawn as a building, taller on busier days."></picture>

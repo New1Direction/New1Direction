@@ -297,30 +297,6 @@ def art_wrap() -> tuple[str, str]:
     return art, css
 
 
-def art_blur() -> tuple[str, str]:
-    """redact: a screen recording where the secret turns into pixels."""
-    pixels = "".join(
-        f'<rect class="px" style="animation-delay:{i * 0.07:.2f}s" x="{18 + i * 12}" y="43" width="11" height="12" fill="{[CORAL, CREAM, MIST][i % 3]}"/>'
-        for i in range(7)
-    )
-    art = (
-        f'<rect x="6" y="14" width="134" height="72" rx="9" fill="none" stroke="{CREAM}" stroke-width="2"/>'
-        f'<circle class="rec" cx="126" cy="27" r="4.5" fill="{CORAL}"/>'
-        f'<rect x="18" y="26" width="64" height="7" rx="3.5" fill="{MIST}" fill-opacity="0.45"/>'
-        f'<rect x="18" y="66" width="92" height="7" rx="3.5" fill="{MIST}" fill-opacity="0.45"/>'
-        f'<rect class="plain" x="18" y="44" width="83" height="10" rx="3" fill="{SPARK}"/>'
-        f'{pixels}'
-    )
-    css = """
-    .plain { animation: plain 4.5s ease-in-out infinite; }
-    .px { animation: px 4.5s ease-in-out infinite; }
-    .rec { animation: rec 1.4s steps(1) infinite; }
-    @keyframes plain { 0%, 22% { opacity: 1; } 34%, 90% { opacity: 0; } 100% { opacity: 1; } }
-    @keyframes px { 0%, 22% { opacity: 0; } 34%, 90% { opacity: 1; } 100% { opacity: 0; } }
-    @keyframes rec { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }"""
-    return art, css
-
-
 CARDS = [
     ("metalpuffer", "Objective-C++", "Reinforcement learning on Apple silicon. Native Metal, zero dependencies, 60M+ steps a second on an M4.", art_chip),
     ("Recodeing", "Rust", "A coding agent you can leave running: sandboxed, can't push, stops at the spend limit you set.", art_sandbox),
@@ -336,7 +312,6 @@ CARDS = [
     ("dogu", "Rust", "Code mode for your MCP tools: a quarter of the cost, half the time.", art_folder),
     ("kotoba", "Rust", "An offline hold-to-talk dictation keyboard for Android, with the speech engine written in Rust.", art_voice),
     ("pretexter", "TypeScript", "Text layout without the DOM, and the toolkit that makes AI agents experts at it.", art_wrap),
-    ("redact", "Rust", "Blur secrets in screen recordings. OCR finds API keys, wallets and emails, then pixelates them.", art_blur),
 ]
 
 
