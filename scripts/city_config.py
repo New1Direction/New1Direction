@@ -32,7 +32,7 @@ TOWERS = [
     {"repo": "webmcp-anything", "url": "https://github.com/New1Direction/webmcp-anything", "hue": "cyan", "crown": "flat"},
     {"repo": "RepoLens", "url": "https://github.com/New1Direction/RepoLens", "hue": "coral", "crown": "step"},
     {"repo": "okto", "url": "https://github.com/New1Direction/okto", "hue": "violet", "crown": "flat"},
-    {"repo": "thumper", "url": "https://github.com/New1Direction/thumper", "hue": "amber", "crown": "flat"},
+    {"repo": "thumper", "url": "https://github.com/New1Direction/korg/tree/main/apps/thumper", "hue": "amber", "crown": "flat"},
 ]
 
 # Night for GitHub's dark theme, dawn for its light theme.
