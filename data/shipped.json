@@ -1,27 +1,27 @@
 [
   {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
+    "repo": "korgex",
+    "subject": "Merge pull request #109 from New1Direction/spec/korg-ledger-v1.1"
+  },
+  {
+    "date": "2026-12-22",
     "repo": "metalpuffer",
-    "subject": "Record 192 FlashPPO control runs and 48 schedule-matched Duel replays"
+    "subject": "Point the demo quickstart at the default branch"
+  },
+  {
+    "date": "2026-12-22",
+    "repo": "okto",
+    "subject": "Merge pull request #3 from New1Direction/fix/replace-orjson"
   },
   {
     "date": "2026-12-21",
-    "repo": "Recodeing",
-    "subject": "chore: Homebrew formula checksums for v1.26.0 (#203)"
-  },
-  {
-    "date": "2026-12-19",
-    "repo": "OntologyEX",
-    "subject": "feat: cold-start flow tracing, verified Rust/Rattle PreToolUse guardrai\u2026"
-  },
-  {
-    "date": "2026-12-17",
-    "repo": "RepoLens",
-    "subject": "Show repo.ing builder fees waiting on GitHub repo pages (3.3.0) (#41)"
-  },
-  {
-    "date": "2026-12-16",
     "repo": "korg",
-    "subject": "Merge feat/fold-korgchat"
+    "subject": "Point the thump pin and thumper links at this repository"
+  },
+  {
+    "date": "2026-12-21",
+    "repo": "repo.ing",
+    "subject": "chore: use the GitHub handle in the Hook Lab notices (#333)"
   }
 ]
