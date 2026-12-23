@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-23",
+    "repo": "OntologyEX",
+    "subject": "Merge pull request #93 from New1Direction/fix/feeds-malformed-answers"
+  },
+  {
+    "date": "2026-12-23",
+    "repo": "Recodeing",
+    "subject": "fix(agent): refuse to rewrite or delete a file changed since it was rea\u2026"
+  },
+  {
     "date": "2026-12-22",
     "repo": "korgex",
     "subject": "Merge pull request #109 from New1Direction/spec/korg-ledger-v1.1"
@@ -7,21 +17,11 @@
   {
     "date": "2026-12-22",
     "repo": "metalpuffer",
-    "subject": "Point the demo quickstart at the default branch"
+    "subject": "Merge the Metal and CPU JAX follow-up evidence after the MiniGrid contr\u2026"
   },
   {
     "date": "2026-12-22",
     "repo": "okto",
     "subject": "Merge pull request #3 from New1Direction/fix/replace-orjson"
-  },
-  {
-    "date": "2026-12-21",
-    "repo": "korg",
-    "subject": "Point the thump pin and thumper links at this repository"
-  },
-  {
-    "date": "2026-12-21",
-    "repo": "repo.ing",
-    "subject": "chore: use the GitHub handle in the Hook Lab notices (#333)"
   }
 ]
