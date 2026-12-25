@@ -1,23 +1,23 @@
 [
   {
+    "date": "2026-12-25",
+    "repo": "Recodeing",
+    "subject": "perf: cut Recodeing's own time in edit, build and test loops (#218)"
+  },
+  {
+    "date": "2026-12-24",
+    "repo": "metalpuffer",
+    "subject": "Merge exact float output, precise env math and checked benchmarks (#4)"
+  },
+  {
     "date": "2026-12-23",
     "repo": "OntologyEX",
     "subject": "Merge pull request #94 from New1Direction/fix/rust-engine-numbers-and-s\u2026"
   },
   {
-    "date": "2026-12-23",
-    "repo": "Recodeing",
-    "subject": "fix(agent): refuse to rewrite or delete a file changed since it was rea\u2026"
-  },
-  {
     "date": "2026-12-22",
     "repo": "korgex",
     "subject": "Merge pull request #109 from New1Direction/spec/korg-ledger-v1.1"
-  },
-  {
-    "date": "2026-12-22",
-    "repo": "metalpuffer",
-    "subject": "Merge the Metal and CPU JAX follow-up evidence after the MiniGrid contr\u2026"
   },
   {
     "date": "2026-12-22",
