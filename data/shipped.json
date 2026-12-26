@@ -1,8 +1,13 @@
 [
   {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "repo": "Recodeing",
-    "subject": "perf: cut Recodeing's own time in edit, build and test loops (#218)"
+    "subject": "fix(dashboard): the chat starts again with a helper model of its own (#\u2026"
+  },
+  {
+    "date": "2026-12-26",
+    "repo": "ohiyo",
+    "subject": "Merge pull request #243 from New1Direction/fix/large-spaces"
   },
   {
     "date": "2026-12-24",
@@ -18,10 +23,5 @@
     "date": "2026-12-22",
     "repo": "korgex",
     "subject": "Merge pull request #109 from New1Direction/spec/korg-ledger-v1.1"
-  },
-  {
-    "date": "2026-12-22",
-    "repo": "okto",
-    "subject": "Merge pull request #3 from New1Direction/fix/replace-orjson"
   }
 ]
