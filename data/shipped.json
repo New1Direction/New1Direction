@@ -1,18 +1,18 @@
 [
   {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
+    "repo": "metalpuffer",
+    "subject": "Prepare MetalPuffer v0.1.0 with a buildable native source kit (#19)"
+  },
+  {
+    "date": "2026-12-27",
     "repo": "Recodeing",
-    "subject": "fix(dashboard): the chat starts again with a helper model of its own (#\u2026"
+    "subject": "Open projects in Coordinator and sandbox background verification (#254)"
   },
   {
     "date": "2026-12-26",
     "repo": "ohiyo",
     "subject": "Merge pull request #243 from New1Direction/fix/large-spaces"
-  },
-  {
-    "date": "2026-12-24",
-    "repo": "metalpuffer",
-    "subject": "Merge exact float output, precise env math and checked benchmarks (#4)"
   },
   {
     "date": "2026-12-23",
