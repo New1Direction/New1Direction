@@ -39,11 +39,13 @@ jobs:
           # Only compared against the fixed vote titles.
           ISSUE_TITLE: ${{ github.event_name == 'issues' && github.event.issue.title || '' }}
         run: |
+          python3 -m pip install --quiet --break-system-packages "numpy>=2,<3"
           python3 scripts/update_data.py
           python3 scripts/build_city.py
           python3 scripts/build_year.py
           python3 scripts/build_assets.py
           python3 scripts/build_street.py
+          python3 scripts/swarm.py
 
       - name: commit if the city changed
         run: |
