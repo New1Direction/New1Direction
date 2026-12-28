@@ -1,13 +1,18 @@
 [
   {
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "repo": "metalpuffer",
-    "subject": "Prepare MetalPuffer v0.1.0 with a buildable native source kit (#19)"
+    "subject": "Let the big fish swim down the page with the scroll (#22)"
   },
   {
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "repo": "Recodeing",
-    "subject": "Open projects in Coordinator and sandbox background verification (#254)"
+    "subject": "perf(store): recover 100,000 dead agents in seconds, and measure many s\u2026"
+  },
+  {
+    "date": "2026-12-28",
+    "repo": "RepoLens",
+    "subject": "ReapoLens 0.1.3: better tools for AI agents, and Jev as the judge"
   },
   {
     "date": "2026-12-26",
@@ -18,10 +23,5 @@
     "date": "2026-12-23",
     "repo": "OntologyEX",
     "subject": "Merge pull request #94 from New1Direction/fix/rust-engine-numbers-and-s\u2026"
-  },
-  {
-    "date": "2026-12-22",
-    "repo": "korgex",
-    "subject": "Merge pull request #109 from New1Direction/spec/korg-ledger-v1.1"
   }
 ]
