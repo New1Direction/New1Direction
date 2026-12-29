@@ -1,18 +1,18 @@
 [
   {
+    "date": "2026-12-29",
+    "repo": "Recodeing",
+    "subject": "chore: stamp v1.35.0 Homebrew SHA-256 checksums and update released_nam\u2026"
+  },
+  {
+    "date": "2026-12-29",
+    "repo": "RepoLens",
+    "subject": "The website's menu opens the battle page"
+  },
+  {
     "date": "2026-12-28",
     "repo": "metalpuffer",
     "subject": "Let the big fish swim down the page with the scroll (#22)"
-  },
-  {
-    "date": "2026-12-28",
-    "repo": "Recodeing",
-    "subject": "perf(store): recover 100,000 dead agents in seconds, and measure many s\u2026"
-  },
-  {
-    "date": "2026-12-28",
-    "repo": "RepoLens",
-    "subject": "ReapoLens 0.1.3: better tools for AI agents, and Jev as the judge"
   },
   {
     "date": "2026-12-26",
