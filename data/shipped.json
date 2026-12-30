@@ -1,27 +1,27 @@
 [
   {
+    "date": "2026-12-30",
+    "repo": "korgex",
+    "subject": "Merge pull request #110 from New1Direction/fix/dashboard-other-websites"
+  },
+  {
+    "date": "2026-12-30",
+    "repo": "metalpuffer",
+    "subject": "Train Drive PPO on difficult traffic scenes and test maneuvers on Metal\u2026"
+  },
+  {
+    "date": "2026-12-30",
+    "repo": "RepoLens",
+    "subject": "ReapoLens 0.3.3: a prompt book, Safe to share, and chats you can pin, a\u2026"
+  },
+  {
     "date": "2026-12-29",
     "repo": "Recodeing",
     "subject": "chore: stamp v1.35.0 Homebrew SHA-256 checksums and update released_nam\u2026"
   },
   {
-    "date": "2026-12-29",
-    "repo": "RepoLens",
-    "subject": "The website's menu opens the battle page"
-  },
-  {
-    "date": "2026-12-28",
-    "repo": "metalpuffer",
-    "subject": "Let the big fish swim down the page with the scroll (#22)"
-  },
-  {
     "date": "2026-12-26",
     "repo": "ohiyo",
     "subject": "Merge pull request #243 from New1Direction/fix/large-spaces"
-  },
-  {
-    "date": "2026-12-23",
-    "repo": "OntologyEX",
-    "subject": "Merge pull request #94 from New1Direction/fix/rust-engine-numbers-and-s\u2026"
   }
 ]
