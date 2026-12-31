@@ -1,10 +1,10 @@
 {
   "OntologyEX": {
     "pushed": "2026-12-23",
-    "stars": 12
+    "stars": 13
   },
   "Recodeing": {
-    "pushed": "2026-12-29",
+    "pushed": "2026-12-30",
     "stars": 4
   },
   "RepoLens": {
@@ -13,11 +13,11 @@
   },
   "korg": {
     "pushed": "2026-12-21",
-    "stars": 4
+    "stars": 5
   },
   "korgex": {
     "pushed": "2026-12-30",
-    "stars": 5
+    "stars": 6
   },
   "metalpuffer": {
     "pushed": "2026-12-30",
@@ -29,7 +29,7 @@
   },
   "ohiyo": {
     "pushed": "2026-12-26",
-    "stars": 7
+    "stars": 8
   },
   "okto": {
     "pushed": "2026-12-22",
@@ -45,6 +45,6 @@
   },
   "webmcp-anything": {
     "pushed": "2026-11-27",
-    "stars": 8
+    "stars": 9
   }
 }
